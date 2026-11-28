@@ -16,6 +16,9 @@ import { useEffect, useRef, useState } from "react";
 //     can never hide content. Add `data-fade-skip` to an <img> to not wait for it
 //     (used for off-screen carousel covers).
 //   • prefers-reduced-motion: shows immediately, no motion (see the data-fade rule in globals.css).
+//   • `onMount`: start on page load instead of on scroll-into-view (still honors `delay` and the
+//     image wait). For content that must arrive with the page even when it sits too low to pass
+//     the observer threshold — e.g. the first About paragraph on mobile, below the photo.
 export const FADE_DURATION_MS = 600;
 const FADE_DISTANCE_PX = 24;
 const IMAGE_WAIT_CAP_MS = 1200;
@@ -43,10 +46,12 @@ function imagesReady(root: HTMLElement): Promise<void> {
 
 export function FadeUp({
   delay = 0,
+  onMount = false,
   children,
   style,
 }: {
   delay?: number;
+  onMount?: boolean;
   children: React.ReactNode;
   style?: React.CSSProperties;
 }) {
@@ -58,17 +63,24 @@ export function FadeUp({
     const el = ref.current;
     if (!el) return;
     let cancelled = false;
+    const start = () => {
+      if (reduced) { setVisible(true); return; }
+      // Image loading runs alongside the stagger delay, so the fade starts at
+      // max(delay, time-to-images-ready) rather than delay + image time.
+      Promise.all([
+        new Promise<void>((resolve) => setTimeout(resolve, delay)),
+        imagesReady(el),
+      ]).then(() => { if (!cancelled) setVisible(true); });
+    };
+    if (onMount) {
+      start();
+      return () => { cancelled = true; };
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
         observer.disconnect();
-        if (reduced) { setVisible(true); return; }
-        // Image loading runs alongside the stagger delay, so the fade starts at
-        // max(delay, time-to-images-ready) rather than delay + image time.
-        Promise.all([
-          new Promise<void>((resolve) => setTimeout(resolve, delay)),
-          imagesReady(el),
-        ]).then(() => { if (!cancelled) setVisible(true); });
+        start();
       },
       { threshold: 0.1, rootMargin: "0px 0px -80px 0px" }
     );
@@ -77,7 +89,7 @@ export function FadeUp({
       cancelled = true;
       observer.disconnect();
     };
-  }, [delay]);
+  }, [delay, onMount]);
 
   return (
     <div

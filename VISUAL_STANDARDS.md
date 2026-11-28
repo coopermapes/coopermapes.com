@@ -241,6 +241,11 @@ feel of the fade are made in that one file.
 
 - Triggers when the element scrolls into view (IntersectionObserver, threshold 0.1, bottom margin -80px),
   then waits `delay` ms. Hero items are already in view so they start immediately; stagger via `delay`.
+- `onMount` starts the fade on page load instead of on scroll (still honors `delay` and the image wait).
+  Use it only for content that must arrive with the page but sits too low to pass the threshold. Current
+  uses (added 2026-11-28): the first About bio paragraph on mobile (below the photo, at ~711px on an 844px
+  screen), and on desktop all four About paragraphs + the logo row, so they play as one 150ms stagger
+  instead of the below-the-fold ones arriving late and separately on scroll.
 - **Waits for the images inside it to be loaded and decoded** before fading (capped at 1.2s). This is what
   stops hand-made PNG logos and photos popping in half-way through a fade. Image loading runs alongside
   `delay`, so the fade starts at max(delay, image-ready). Put `data-fade-skip` on an `<img>` that should

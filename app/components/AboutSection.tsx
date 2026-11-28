@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import AboutGridPattern from "./AboutGridPattern";
 import { useIsMobile } from "../hooks/useIsMobile";
 import { FadeUp } from "./FadeUp";
@@ -12,12 +13,12 @@ const LOGOS = [
     w: 960, h: 1377,
     alt: "University of Memphis",
     label: "University of Memphis",
-    // Desktop hover overlay only: the overlay is as narrow as the logo (104px), so it gets the short name.
-    // Mobile (full-width panel) and the screen-reader label use the full name.
-    shortLabel: "University of\nMemphis",
-    // Desktop hover overlay width in px. The Memphis seal is only 104px wide, far too narrow for its two
-    // degree lines; the overlay stretches to the right (over the gap / the next logo) so each line fits on one row.
-    overlayWidth: 240,
+    // Desktop hover overlay only: the seal is narrow, so the label breaks after "University" (the
+    // longest remaining line, "OF MEMPHIS", fits the overlay). Mobile and screen readers use the full name.
+    shortLabel: "University\nof Memphis",
+    // The seal is too narrow for its degree lines, so its overlay extends right across the gap
+    // up to (never over) the Ole Miss logo.
+    overlayIntoGap: true,
     lines: [
       { text: "M.M. in Music Composition", year: "2023–2025" },
       { text: "DMA in Music Composition", year: "2025–present" },
@@ -43,6 +44,34 @@ const LOGOS = [
     ],
   },
 ];
+
+// Desktop gap between logos. Also used by the Memphis overlay, which extends exactly this far right.
+const DESKTOP_LOGO_GAP = "clamp(32px,4.5vw,65px)";
+
+// Link inside body text. Always underlined (touch screens have no hover, so color alone can't
+// signal a link); turns accent blue on hover/focus per VISUAL_STANDARDS.md ("links on hover").
+// Hover is React state, like the logo hovers below, to match this file's inline-style approach.
+function InlineLink({ href, children }: { href: string; children: React.ReactNode }) {
+  const [hovered, setHovered] = useState(false);
+  return (
+    <Link
+      href={href}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setHovered(true)}
+      onBlur={() => setHovered(false)}
+      style={{
+        color: hovered ? "#1254D9" : "inherit",
+        textDecoration: "underline",
+        textDecorationThickness: 1,
+        textUnderlineOffset: 4,
+        transition: "color 0.2s ease",
+      }}
+    >
+      {children}
+    </Link>
+  );
+}
 
 // The label + degree lines shown for a logo. Desktop: inside the hover overlay on the logo itself.
 // Mobile: in the shared panel under the logo row (the logos are too small to hold this text).
@@ -72,7 +101,7 @@ function LogoDetails({ label, lines, breakComposition }: { label: string; lines:
   );
 }
 
-function LogoItem({ src, w, h, alt, label, shortLabel, overlayWidth, lines, active, dimmed, onActivate }: typeof LOGOS[0] & { shortLabel?: string; overlayWidth?: number; active: boolean; dimmed: boolean; onActivate: () => void }) {
+function LogoItem({ src, w, h, alt, label, shortLabel, overlayIntoGap, lines, active, dimmed, onActivate }: typeof LOGOS[0] & { shortLabel?: string; overlayIntoGap?: boolean; active: boolean; dimmed: boolean; onActivate: () => void }) {
   const isMobile = useIsMobile();
   const [hovered, setHovered] = useState(false);
   const [pressed, setPressed] = useState(false);
@@ -119,7 +148,7 @@ function LogoItem({ src, w, h, alt, label, shortLabel, overlayWidth, lines, acti
             top: 0,
             bottom: 0,
             left: 0,
-            ...(overlayWidth ? { width: overlayWidth } : { right: 0 }),
+            right: overlayIntoGap ? `calc(-1 * ${DESKTOP_LOGO_GAP})` : 0,
             background: "rgba(255,255,255,0.95)",
             display: "flex",
             flexDirection: "column",
@@ -218,13 +247,14 @@ export default function AboutSection() {
           )}
         </FadeUp>
 
-        {/* Middle — Bio */}
+        {/* Right — Bio. Fills everything right of the photo (the old empty 22% stats column was
+            removed so the longer bio has room); right padding matches the left. */}
         <div style={{
           flex: isMobile ? "0 0 auto" : 1,
           width: isMobile ? "100%" : undefined,
           padding: isMobile
             ? "clamp(28px,7vw,48px) clamp(20px,5vw,40px)"
-            : "clamp(48px,6vw,80px) clamp(24px,3vw,48px) clamp(48px,6vw,80px) clamp(40px,5vw,80px)",
+            : "clamp(48px,6vw,80px) clamp(40px,5vw,80px)",
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
@@ -257,32 +287,48 @@ export default function AboutSection() {
             </h1>
           </FadeUp>
 
-          <FadeUp delay={isMobile ? 150 : 500}>
-            <p style={{ fontFamily: "var(--font-body)", fontSize: 20, color: "#3A3A3A", lineHeight: 1.8, marginTop: 28, textAlign: "left", textWrap: "pretty" as React.CSSProperties["textWrap"] }}>
-              At the age of 12, I downloaded MuseScore&apos;s notation software for the first time. From this, I have developed my arranging skills and have gained a deep-seated passion for music for over a decade.
+          {/* Load order. Desktop: all four paragraphs and the logo row start on page load as one
+              150ms stagger (500 → 1100). On scroll-trigger, the lower ones (below the fold at 1440x900)
+              arrived late and separately, each still waiting out its full load delay.
+              Mobile: the first paragraph sits below the photo, too low to trip the scroll trigger,
+              so it starts on page load; the later paragraphs and logos still fade in on scroll.
+              Alignment: justified on desktop, left on mobile — justified at ~30 chars/line left 30 of
+              51 lines with gaps over 2x a normal space (worst 35px vs ~4px), measured 2026-11-28. */}
+          <FadeUp delay={isMobile ? 150 : 500} onMount>
+            <p style={{ fontFamily: "var(--font-body)", fontSize: 20, color: "#3A3A3A", lineHeight: 1.8, marginTop: 28, textAlign: isMobile ? "left" : "justify", textWrap: "pretty" as React.CSSProperties["textWrap"] }}>
+              Cooper Mapes is an arranger, composer, and educator who writes for marching and concert bands. Since 2025 he has been the winds arranger for Olive Branch High School in Olive Branch, Mississippi. His 2025 arrangement, <em>Escher Sketch</em>, helped the band to its first Bands of America (BOA) Regional Finals appearance in Memphis, Tennessee. In 2026, with his arrangement <em>Eternal Spire</em>, the band was named Grand Champion at the Mississippi High School Activities Association (MHSAA) 6A State Championship.
             </p>
           </FadeUp>
-          <FadeUp delay={isMobile ? 200 : 650}>
-            <p style={{ fontFamily: "var(--font-body)", fontSize: 20, color: "#3A3A3A", lineHeight: 1.8, marginTop: 18, textAlign: "left", textWrap: "pretty" as React.CSSProperties["textWrap"] }}>
-              My name is Cooper Mapes; I am a freelance musician, specializing in marching band arranging and software-based music engraving.
+          <FadeUp delay={isMobile ? 200 : 650} onMount={!isMobile}>
+            <p style={{ fontFamily: "var(--font-body)", fontSize: 20, color: "#3A3A3A", lineHeight: 1.8, marginTop: 18, textAlign: isMobile ? "left" : "justify", textWrap: "pretty" as React.CSSProperties["textWrap"] }}>
+              Mapes has taught at Hernando High School in Hernando, Mississippi, since 2019 as a brass and field technician, in the program led by Len Killough, his own high school band director. There he teaches weekly mellophone sectionals and advises the band&apos;s student leaders. He was on staff for the band&apos;s first BOA Super Regional Class 2A championship in Indianapolis, Indiana, in 2025. He has also taught on the visual staff of the Memphis Blues Drum and Bugle Corps and teaches private French horn lessons to middle and high school students. He is the author of <em>The Unity of Sound</em>, a guide to balance and ensemble playing for marching brass.
             </p>
           </FadeUp>
-          <FadeUp delay={isMobile ? 250 : 800}>
-            <p style={{ fontFamily: "var(--font-body)", fontSize: 20, color: "#3A3A3A", lineHeight: 1.8, marginTop: 18, textAlign: "left", textWrap: "pretty" as React.CSSProperties["textWrap"] }}>
-              I hold a Bachelor of Arts in Music from the University of Mississippi and a Master of Music in Composition from the University of Memphis. I am currently furthering my education at U of M, pursuing a Doctor of Musical Arts in Music Composition.
+          <FadeUp delay={isMobile ? 250 : 800} onMount={!isMobile}>
+            <p style={{ fontFamily: "var(--font-body)", fontSize: 20, color: "#3A3A3A", lineHeight: 1.8, marginTop: 18, textAlign: isMobile ? "left" : "justify", textWrap: "pretty" as React.CSSProperties["textWrap"] }}>
+              Mapes also composes for concert band and chamber ensembles. His Grade 3 concert band work <em>Mirage</em> was premiered by the Hernando High School Symphonic Band in April 2026. He publishes his catalog through his own company, Keynote Music Publishing. Recordings of his work are on the{" "}
+<InlineLink href="/portfolio">Selected Works page</InlineLink>.
+            </p>
+          </FadeUp>
+          <FadeUp delay={isMobile ? 300 : 950} onMount={!isMobile}>
+            <p style={{ fontFamily: "var(--font-body)", fontSize: 20, color: "#3A3A3A", lineHeight: 1.8, marginTop: 18, textAlign: isMobile ? "left" : "justify", textWrap: "pretty" as React.CSSProperties["textWrap"] }}>
+              Mapes holds a Master of Music in Composition from the University of Memphis, where he is now pursuing a Doctor of Musical Arts in Composition. He also holds a Bachelor of Arts in Music, magna cum laude, from the University of Mississippi. His composition teachers include Dr. Mahir Cetiz, Dr. Kamran İnce, and Dr. Victor Agudelo. He began writing music at age 12, after downloading MuseScore. He still plays French horn with the Magnolia Winds in Oxford, Mississippi.
             </p>
           </FadeUp>
 
           {/* Logo row */}
-          <FadeUp delay={isMobile ? 350 : 1100}>
+          <FadeUp delay={isMobile ? 350 : 1100} onMount={!isMobile}>
             <div style={{
               marginTop: 40,
               paddingTop: 32,
               borderTop: "1px solid #E4E3DE",
               display: "flex",
-              gap: "clamp(12px,2vw,28px)",
+              // Desktop: the row is only as wide as the logos, so they keep their fixed gap (not spread
+              // across the wider bio column) and the divider line ends at the right edge of the HB logo.
+              width: isMobile ? undefined : "fit-content",
+              gap: isMobile ? "clamp(12px,2vw,28px)" : DESKTOP_LOGO_GAP,
               alignItems: "flex-end",
-              justifyContent: "space-between",
+              justifyContent: isMobile ? "space-between" : "flex-start",
             }}>
               {LOGOS.map(logo => (
                 <LogoItem key={logo.src} {...logo} active={activeLogo === logo.src} dimmed={activeLogo !== null && activeLogo !== logo.src} onActivate={() => handleActivate(logo.src)} />
@@ -326,13 +372,6 @@ export default function AboutSection() {
             )}
           </FadeUp>
         </div>
-
-        {/* Right — Stats */}
-        <div style={{
-          flex: isMobile ? "0 0 auto" : "0 0 22%",
-          width: isMobile ? "100%" : undefined,
-          order: isMobile ? 2 : undefined,
-        }} />
 
       </div>
     </div>
