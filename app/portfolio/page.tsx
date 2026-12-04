@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import PortfolioSection from "../components/PortfolioSection";
+import PortfolioFromLink from "../components/PortfolioFromLink";
 
 export const metadata = {
   title: "Arranging Portfolio",
@@ -18,7 +20,6 @@ const WORKS_JSONLD = {
     { name: "Escher Sketch", description: "Marching band show for Olive Branch HS, 2025. Performed at BOA Regional and MHSAA State 2025." },
     { name: "In Calm and Storm", description: "For drum corps." },
     { name: "Ramayana", description: "For drum corps. Percussion by Simon Edwards." },
-    { name: "Ignite", description: "For indoor winds." },
     { name: "Amazing Grace", description: "For brass ensemble, Hernando HS, 2024." },
     { name: "Gospel", description: "Flow Chorale, Olive Branch HS, 2025." },
     { name: "Horkstow Grange", description: "Flow Chorale, Olive Branch HS, 2026." },
@@ -44,7 +45,10 @@ export default function PortfolioPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(WORKS_JSONLD) }}
       />
-      <PortfolioSection />
+      {/* Static HTML has every row closed; ?open=... (from a work page's back link) takes over on load. */}
+      <Suspense fallback={<PortfolioSection />}>
+        <PortfolioFromLink />
+      </Suspense>
     </>
   );
 }

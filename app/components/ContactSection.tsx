@@ -50,12 +50,32 @@ function Field({
   );
 }
 
-export default function ContactSection() {
+// Topic dropdown. Work pages link here with ?topic=score|po&work=<title> to preselect a
+// topic and start the message (store decisions, status.md 2026-11-29).
+const TOPICS = [
+  { id: "general", label: "General inquiry" },
+  { id: "arranging", label: "Arranging or commission" },
+  { id: "score", label: "Score inquiry" },
+  { id: "po", label: "Purchase order/invoice" },
+] as const;
+
+function starterMessage(topic: string | undefined, work: string | undefined) {
+  if (!work) return "";
+  if (topic === "po") return `Invoice request for ${work}.
+School/organization: 
+Purchase order number (if any): 
+`;
+  if (topic === "score") return `I'm interested in ${work}. `;
+  return "";
+}
+
+export default function ContactSection({ initialTopic, initialWork }: { initialTopic?: string; initialWork?: string } = {}) {
   const isMobile = useIsMobile();
+  const [topic, setTopic] = useState<string>(TOPICS.some((t) => t.id === initialTopic) ? initialTopic! : "general");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(() => starterMessage(initialTopic, initialWork));
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState(false);
@@ -72,7 +92,7 @@ export default function ContactSection() {
       const res = await fetch(FORMSPREE_ENDPOINT, {
         method: "POST",
         headers: { Accept: "application/json", "Content-Type": "application/json" },
-        body: JSON.stringify({ "First Name": firstName, "Last Name": lastName, Email: email, Message: message }),
+        body: JSON.stringify({ "First Name": firstName, "Last Name": lastName, Email: email, Topic: TOPICS.find((t) => t.id === topic)?.label, Message: message }),
       });
       if (!res.ok) throw new Error("Submission failed");
       setSubmitted(true);
@@ -142,6 +162,19 @@ export default function ContactSection() {
             </div>
 
             <Field label="Email" id="contact-email" type="email" value={email} onChange={setEmail} />
+
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <label htmlFor="contact-topic" style={{ fontFamily: "var(--font-body)", fontSize: 18, fontWeight: 600, color: "#111111" }}>Topic</label>
+              <select
+                id="contact-topic"
+                name="topic"
+                value={topic}
+                onChange={(e) => setTopic(e.target.value)}
+                style={{ ...inputStyle, borderRadius: 0, cursor: "pointer" }}
+              >
+                {TOPICS.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+              </select>
+            </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
               <FieldLabel htmlFor="contact-message">How can I help?</FieldLabel>

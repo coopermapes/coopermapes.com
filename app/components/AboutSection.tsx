@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { InlineLink } from "./InlineLink";
 import AboutGridPattern from "./AboutGridPattern";
 import { useIsMobile } from "../hooks/useIsMobile";
 import { FadeUp } from "./FadeUp";
@@ -47,31 +47,6 @@ const LOGOS = [
 
 // Desktop gap between logos. Also used by the Memphis overlay, which extends exactly this far right.
 const DESKTOP_LOGO_GAP = "clamp(32px,4.5vw,65px)";
-
-// Link inside body text. Always underlined (touch screens have no hover, so color alone can't
-// signal a link); turns accent blue on hover/focus per VISUAL_STANDARDS.md ("links on hover").
-// Hover is React state, like the logo hovers below, to match this file's inline-style approach.
-function InlineLink({ href, children }: { href: string; children: React.ReactNode }) {
-  const [hovered, setHovered] = useState(false);
-  return (
-    <Link
-      href={href}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onFocus={() => setHovered(true)}
-      onBlur={() => setHovered(false)}
-      style={{
-        color: hovered ? "#1254D9" : "inherit",
-        textDecoration: "underline",
-        textDecorationThickness: 1,
-        textUnderlineOffset: 4,
-        transition: "color 0.2s ease",
-      }}
-    >
-      {children}
-    </Link>
-  );
-}
 
 // The label + degree lines shown for a logo. Desktop: inside the hover overlay on the logo itself.
 // Mobile: in the shared panel under the logo row (the logos are too small to hold this text).

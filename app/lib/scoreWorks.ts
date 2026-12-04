@@ -1,0 +1,172 @@
+// ── Concert / chamber / solo catalog ──────────────────────────────────────────
+// One entry per piece. Feeds the Ensemble/Chamber/Solo grid on /portfolio AND the
+// work pages at /works/<slug>. Store decisions behind this file: status.md, 2026-11-29.
+//
+// To put a piece on sale:  1) upload its ZIP to Payhip,  2) paste the product code
+// (the part after payhip.com/b/) into `payhipId`,  3) set `price`.
+// A piece with no `payhipId` shows "Inquire about this work" instead of a price.
+//
+// Optional content (programNote, instrumentation, premiere, perusal) is simply left
+// off the page when missing — never add "TBA" placeholders.
+
+export type ScoreWork = {
+  slug: string;              // URL: /works/<slug>
+  // Which /portfolio row lists it: "ensemble" = Ensemble/Chamber/Solo, "arrangement" = Arrangements.
+  // Also decides the work page's back link (?open=...) and "by" vs "arranged by" in its metadata.
+  category: "ensemble" | "arrangement";
+  // true = left off the site entirely: no grid card, and /works/<slug> is a 404. For pieces
+  // not ready to show yet (decided 2026-12-03: launch only Songbirds + Joy to the World).
+  hidden?: boolean;
+  title: string;
+  // Optional fixed line breaks for the work page heading (the grid card still uses `title`).
+  // titleFitEm = width of the widest of those lines in em of Alfa Slab One (measured in the
+  // browser with canvas measureText); the heading shrinks so that line fits its column.
+  titleLines?: string[];
+  titleFitEm?: number;
+  ensemble: string;
+  duration: string;          // prime style, e.g. 3'
+  grade: string;
+  year: string;
+  image: string;             // title-page artwork in public/portfolio/images/
+  width: number;             // pixel size of `image`
+  height: number;
+  price?: number;            // whole US dollars
+  payhipId?: string;         // Payhip product code
+  productLabel: string;      // what the buyer gets; decides the button text ("Score" vs "Score & Parts")
+  includes: string;          // bold phrase under the button: "This product includes the <includes> to this composition."
+  // Optional cheaper second edition (separate Payhip product), shown as a second, outlined button.
+  scoreOnly?: { payhipId?: string; price: number };
+  programNote?: string[];    // one string per paragraph
+  instrumentation?: string[];
+  premiere?: string;
+  // Watermarked page images made by scripts/make-perusal.py, in reading order.
+  // Full score for ensemble works; only a page or two for the solo piano works.
+  perusal?: { src: string; width: number; height: number }[];
+};
+
+export const SCORE_WORKS: ScoreWork[] = [
+  {
+    slug: "feast-or-famine",
+    category: "ensemble",
+    hidden: true,
+    title: "Feast or Famine",
+    ensemble: "Saxophone Quartet",
+    duration: "5'",
+    grade: "Grade 5",
+    year: "2026",
+    image: "/portfolio/images/feast-or-famine-title-v4.jpg",
+    width: 1200,
+    height: 1553,
+    price: 40,
+    productLabel: "PDF score and parts (digital download)",
+    includes: "score and parts",
+    instrumentation: ["Soprano Saxophone", "Alto Saxophone", "Tenor Saxophone", "Baritone Saxophone"],
+  },
+  {
+    slug: "improvisation-for-solo-piano-book-i",
+    category: "ensemble",
+    hidden: true,
+    title: "Improvisation for Solo Piano: Book I",
+    titleLines: ["Improvisation", "for Solo Piano:", "Book I"], // keeps "Solo Piano" together
+    titleFitEm: 9.75, // "FOR SOLO PIANO:" measures 9.677em
+    ensemble: "Solo Piano",
+    duration: "6'-10'",
+    grade: "Grade 2-5",
+    year: "2026",
+    image: "/portfolio/images/improv-piano-title.jpg",
+    width: 1600,
+    height: 1235,
+    price: 20,
+    productLabel: "PDF score (digital download)",
+    includes: "solo part",
+    // Three randomly drawn music pages (7-9 of the 11-page book: Dots and Dashes,
+    // Holiday Special, Woodpecker), from Downloads/Improv Master Project (1).pdf.
+    perusal: [
+      { src: "/works/improvisation-for-solo-piano-book-i/perusal-1-4095a521.jpg", width: 1650, height: 1275 },
+      { src: "/works/improvisation-for-solo-piano-book-i/perusal-2-ba1f8d77.jpg", width: 1650, height: 1275 },
+      { src: "/works/improvisation-for-solo-piano-book-i/perusal-3-b65b85be.jpg", width: 1650, height: 1275 },
+    ],
+  },
+  {
+    slug: "mirage",
+    category: "ensemble",
+    hidden: true,
+    title: "Mirage",
+    ensemble: "Concert Band",
+    duration: "3'",
+    grade: "Grade 3",
+    year: "2025",
+    image: "/portfolio/images/mirage-title-v2.jpg",
+    width: 1200,
+    height: 1553,
+    price: 60,
+    productLabel: "PDF full score and parts (digital download)",
+    includes: "full score and parts",
+    premiere: "Hernando High School Symphonic Band, April 2026",
+  },
+  {
+    slug: "of-songbirds-and-squalls",
+    category: "ensemble",
+    title: "Of Songbirds and Squalls",
+    ensemble: "Solo Piano",
+    duration: "2'",
+    grade: "Grade 3",
+    year: "2023",
+    image: "/portfolio/images/songbirds-squalls-title.jpg",
+    width: 1200,
+    height: 1553,
+    price: 10,
+    payhipId: "M1VSQ",
+    productLabel: "PDF score (digital download)",
+    includes: "solo part",
+    perusal: [{ src: "/works/of-songbirds-and-squalls/perusal-1-e36089cd.jpg", width: 1350, height: 1800 }],
+  },
+
+  // ── Arrangements ──
+  {
+    slug: "joy-to-the-world",
+    category: "arrangement",
+    title: "Joy to the World",
+    ensemble: "Parade Band",   // title page: "For Parade Band - 2026, Grade 3.5"
+    duration: "1'",            // recording is 0:57
+    grade: "Grade 3.5",
+    year: "2026",              // confirmed by Cooper 2026-12-03 (old carousel entry wrongly said 2024)
+    // From Arranging Master Folder/Joy to the World/Joy to the World Title Page.png (1545x1999), resized.
+    image: "/portfolio/images/joy-to-the-world-title.jpg",
+    width: 1200,
+    height: 1553,
+    price: 40,
+    payhipId: "ZYheD",         // "Score & Parts" ($40)
+    productLabel: "PDF score and parts (digital download)",
+    includes: "score and parts",
+    scoreOnly: { payhipId: "3b6rh", price: 5 }, // "Score Only" ($5)
+    // Page 1 only (Cooper's choice, 2026-12-03), from "SCORE - Joy to the World.pdf".
+    perusal: [{ src: "/works/joy-to-the-world/perusal-1-8411255c.jpg", width: 1650, height: 1275 }],
+  },
+];
+
+// Everything the site shows. Hidden pieces stay in the list above (ready to switch back on)
+// but nothing outside this file should read SCORE_WORKS directly.
+export const VISIBLE_WORKS = SCORE_WORKS.filter((w) => !w.hidden);
+export const ENSEMBLE_WORKS = VISIBLE_WORKS.filter((w) => w.category === "ensemble");
+export const ARRANGEMENT_WORKS = VISIBLE_WORKS.filter((w) => w.category === "arrangement");
+
+export function getScoreWork(slug: string) {
+  return VISIBLE_WORKS.find((w) => w.slug === slug);
+}
+
+// The store is not launched (no Payhip payouts until the Keynote EIN arrives).
+// Purchase buttons show in `npm run dev` for testing, but a production build hides
+// them unless NEXT_PUBLIC_STORE_OPEN is "true" — so pushing the Portfolio redesign
+// can't accidentally open the store. Launch = set that variable in Netlify.
+export const STORE_OPEN =
+  process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_STORE_OPEN === "true";
+
+export function isOnSale(w: ScoreWork) {
+  return STORE_OPEN && !!w.payhipId && w.price !== undefined;
+}
+
+// The second "Score Only" button shows only alongside the main one, never on its own.
+export function isScoreOnlyOnSale(w: ScoreWork) {
+  return isOnSale(w) && !!w.scoreOnly?.payhipId;
+}
