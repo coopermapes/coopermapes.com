@@ -1,6 +1,6 @@
 // ── Concert / chamber / solo catalog ──────────────────────────────────────────
 // One entry per piece. Feeds the Ensemble/Chamber/Solo grid on /portfolio AND the
-// work pages at /works/<slug>. Store decisions behind this file: status.md, 2026-11-29.
+// work pages at /<slug>. Store decisions behind this file: status.md, 2026-11-29.
 //
 // To put a piece on sale:  1) upload its ZIP to Payhip,  2) paste the product code
 // (the part after payhip.com/b/) into `payhipId`,  3) set `price`.
@@ -10,12 +10,14 @@
 // off the page when missing — never add "TBA" placeholders.
 
 export type ScoreWork = {
-  slug: string;              // URL: /works/<slug>
+  // URL: coopermapes.com/<slug>. Lowercase letters and digits only, no hyphens, so it can be read
+  // out in a video and typed (e.g. "joytotheworld"). Must not match a fixed page; see RESERVED_PATHS.
+  slug: string;
   // Which /portfolio row lists it: "ensemble" = Ensemble/Chamber/Solo, "arrangement" = Arrangements.
   // Also decides the work page's back link (?open=...) and "by" vs "arranged by" in its metadata.
   category: "ensemble" | "arrangement";
-  // true = left off the site entirely: no grid card, and /works/<slug> is a 404. For pieces
-  // not ready to show yet (decided 2026-12-03: launch only Songbirds + Joy to the World).
+  // true = left off the site entirely: no grid card, and /<slug> is a 404. For pieces
+  // not ready to show yet (2026-12-07: launch with Joy to the World only; Songbirds hidden too).
   hidden?: boolean;
   title: string;
   // Optional fixed line breaks for the work page heading (the grid card still uses `title`).
@@ -33,15 +35,17 @@ export type ScoreWork = {
   price?: number;            // whole US dollars
   payhipId?: string;         // Payhip product code
   productLabel: string;      // what the buyer gets; decides the button text ("Score" vs "Score & Parts")
-  includes: string;          // bold phrase under the button: "This product includes the <includes> to this composition."
   // Optional cheaper second edition (separate Payhip product), shown as a second, outlined button.
   scoreOnly?: { payhipId?: string; price: number };
   programNote?: string[];    // one string per paragraph
-  instrumentation?: string[];
+  instrumentation?: string[]; // one line each; shown in the "Instrumentation" dropdown on the work page
   premiere?: string;
   // Watermarked page images made by scripts/make-perusal.py, in reading order.
   // Full score for ensemble works; only a page or two for the solo piano works.
   perusal?: { src: string; width: number; height: number }[];
+  // Recording for the work page's audio player (same player as /portfolio). The MP3 lives in
+  // public/portfolio/audio/ so scripts/make-peaks.py picks it up; re-run that script after adding one.
+  audio?: { src: string; length: string };
 };
 
 export const SCORE_WORKS: ScoreWork[] = [
@@ -59,7 +63,6 @@ export const SCORE_WORKS: ScoreWork[] = [
     height: 1553,
     price: 40,
     productLabel: "PDF score and parts (digital download)",
-    includes: "score and parts",
     instrumentation: ["Soprano Saxophone", "Alto Saxophone", "Tenor Saxophone", "Baritone Saxophone"],
   },
   {
@@ -78,7 +81,6 @@ export const SCORE_WORKS: ScoreWork[] = [
     height: 1235,
     price: 20,
     productLabel: "PDF score (digital download)",
-    includes: "solo part",
     // Three randomly drawn music pages (7-9 of the 11-page book: Dots and Dashes,
     // Holiday Special, Woodpecker), from Downloads/Improv Master Project (1).pdf.
     perusal: [
@@ -101,12 +103,12 @@ export const SCORE_WORKS: ScoreWork[] = [
     height: 1553,
     price: 60,
     productLabel: "PDF full score and parts (digital download)",
-    includes: "full score and parts",
     premiere: "Hernando High School Symphonic Band, April 2026",
   },
   {
     slug: "of-songbirds-and-squalls",
     category: "ensemble",
+    hidden: true,
     title: "Of Songbirds and Squalls",
     ensemble: "Solo Piano",
     duration: "2'",
@@ -118,13 +120,12 @@ export const SCORE_WORKS: ScoreWork[] = [
     price: 10,
     payhipId: "M1VSQ",
     productLabel: "PDF score (digital download)",
-    includes: "solo part",
     perusal: [{ src: "/works/of-songbirds-and-squalls/perusal-1-e36089cd.jpg", width: 1350, height: 1800 }],
   },
 
   // ── Arrangements ──
   {
-    slug: "joy-to-the-world",
+    slug: "joytotheworld",            // was /works/joy-to-the-world (redirected in next.config.ts)
     category: "arrangement",
     title: "Joy to the World",
     ensemble: "Parade Band",   // title page: "For Parade Band - 2026, Grade 3.5"
@@ -135,13 +136,21 @@ export const SCORE_WORKS: ScoreWork[] = [
     image: "/portfolio/images/joy-to-the-world-title.jpg",
     width: 1200,
     height: 1553,
-    price: 40,
-    payhipId: "ZYheD",         // "Score & Parts" ($40)
+    price: 30,
+    payhipId: "ZYheD",         // "Score & Parts" ($30; was $40 until 2026-12-07)
     productLabel: "PDF score and parts (digital download)",
-    includes: "score and parts",
     scoreOnly: { payhipId: "3b6rh", price: 5 }, // "Score Only" ($5)
     // Page 1 only (Cooper's choice, 2026-12-03), from "SCORE - Joy to the World.pdf".
     perusal: [{ src: "/works/joy-to-the-world/perusal-1-8411255c.jpg", width: 1650, height: 1275 }],
+    // From Desktop/Joy to the World Ensemble Audio.MP3 (Cooper, 2026-12-07); 56.3s.
+    audio: { src: "/portfolio/audio/joy-to-the-world-ensemble.mp3", length: "0:56" },
+    // One line per instrument family, as Cooper listed them (2026-12-07). No percussion parts listed.
+    instrumentation: [
+      "Flute, Clarinet 1/2, Bass Clarinet",
+      "Alto Sax, Tenor Sax, Bari Sax",
+      "Trumpet 1/2, Mellophone",
+      "Trombone 1/2, Tbn. 3/Euph, Tuba",
+    ],
   },
 ];
 
@@ -150,6 +159,20 @@ export const SCORE_WORKS: ScoreWork[] = [
 export const VISIBLE_WORKS = SCORE_WORKS.filter((w) => !w.hidden);
 export const ENSEMBLE_WORKS = VISIBLE_WORKS.filter((w) => w.category === "ensemble");
 export const ARRANGEMENT_WORKS = VISIBLE_WORKS.filter((w) => w.category === "arrangement");
+
+// Top-level names a piece's slug can't take, because a page or a public/ folder already lives
+// there. Next would quietly serve the fixed page instead of the piece. Add a name here when a new
+// page or a top-level public/ folder is created. ("works" stays reserved for the old /works/ redirect
+// and the perusal images in public/works/.)
+const RESERVED_PATHS = ["about", "contact", "links", "links-experiment", "portfolio", "projects", "works", "site", "api", "_next"];
+for (const w of SCORE_WORKS) {
+  if (!/^[a-z0-9]+$/.test(w.slug) && !w.hidden) {
+    throw new Error(`scoreWorks: slug "${w.slug}" must be lowercase letters and digits only (it becomes coopermapes.com/${w.slug}).`);
+  }
+  if (RESERVED_PATHS.includes(w.slug)) {
+    throw new Error(`scoreWorks: slug "${w.slug}" is already a page on the site; pick another.`);
+  }
+}
 
 export function getScoreWork(slug: string) {
   return VISIBLE_WORKS.find((w) => w.slug === slug);

@@ -6,7 +6,7 @@ import Link from "next/link";
 // Link inside body text. Always underlined (touch screens have no hover, so color alone can't
 // signal a link); turns accent blue on hover/focus per VISUAL_STANDARDS.md ("links on hover").
 // Hover is React state to match the site's inline-style approach (a Tailwind arbitrary hover
-// class did not compile in dev). Used on About and the /works pages.
+// class did not compile in dev). Used on About and the work pages.
 export function InlineLink({ href, children }: { href: string; children: React.ReactNode }) {
   const [hovered, setHovered] = useState(false);
   return (

@@ -54,6 +54,12 @@ input[type="radio"] {
   outline-offset: 3px;
 }
 
+/* Purchase buttons (WorkDetail.tsx): Payhip owns the <a>, so React can't swap its text. Both
+   labels are always inside it; the React-owned wrapper's data-pb-short attribute picks one. */
+.pb-label-short { display: none; }
+[data-pb-short="true"] .pb-label-full { display: none; }
+[data-pb-short="true"] .pb-label-short { display: inline; }
+
 /* Skip-to-content link — visually hidden, appears on keyboard focus */
 .skip-link {
   position: absolute;

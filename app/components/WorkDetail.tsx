@@ -1,15 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, CaretLeft, CaretRight, X } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, CaretLeft, CaretRight, Plus, X } from "@phosphor-icons/react";
 import { useIsMobile } from "../hooks/useIsMobile";
 import { FadeUp } from "./FadeUp";
 import { InlineLink } from "./InlineLink";
+import { AudioPlayer } from "./AudioPlayer";
 import { getScoreWork, isOnSale, isScoreOnlyOnSale, type ScoreWork } from "../lib/scoreWorks";
 
-// One page per concert/chamber/solo piece (/works/<slug>), opened from the title-page grid
+// One page per concert/chamber/solo piece (coopermapes.com/<slug>), opened from the title-page grid
 // on /portfolio. Layout agreed 2026-11-29: title page left, essentials + purchase right,
 // reading material (program note, instrumentation, premiere) below. Phones stack it all.
 // It must read as a catalog page, not a shop: one restrained button, no store furniture.
@@ -74,23 +75,42 @@ const buttonText: React.CSSProperties = {
 };
 
 // "primary" = solid blue (main edition). "secondary" = outlined, fills blue on hover, like
-// InquireButton (the cheaper Score Only edition). `label` is HTML (entities allowed).
-function PurchaseButton({ payhipId, label, variant = "primary", isMobile }: { payhipId: string; label: string; variant?: "primary" | "secondary"; isMobile: boolean }) {
+// InquireButton (the cheaper Score Only edition). `label` is HTML (entities allowed). `mobileLabel`
+// (optional) replaces it on phones, e.g. "Score & Parts - $30", which fits a 360px screen.
+function PurchaseButton({ payhipId, label, mobileLabel, variant = "primary", isMobile }: { payhipId: string; label: string; mobileLabel?: string; variant?: "primary" | "secondary"; isMobile: boolean }) {
   const [hovered, setHovered] = useState(false);
   // The visible button is the wrapper (React owns its colors); the Payhip <a> fills it and
   // inherits the wrapper's text color, since Payhip clones the <a> and React can't restyle it.
+  // The <a> markup must not change between renders (React would re-insert it and drop Payhip's
+  // click binding), so its side padding reads a CSS variable the wrapper sets (--pb-pad-x), and
+  // both labels are always in it: the wrapper's data-pb-short picks which one shows (globals.css).
+  const text = mobileLabel
+    ? `<span class="pb-label-full">${label}</span><span class="pb-label-short">${mobileLabel}</span>`
+    : label;
   const html =
     `<a href="https://payhip.com/b/${payhipId}" class="payhip-add-to-cart-button" data-theme="none" data-product="${payhipId}" ` +
-    `style="display:block;padding:15px 24px;color:inherit;text-decoration:none;text-align:center">${label}</a>`;
+    `style="display:block;padding:15px var(--pb-pad-x, 24px);color:inherit;text-decoration:none;text-align:center">${text}</a>`;
+  // React 19 rewrites innerHTML whenever the dangerouslySetInnerHTML OBJECT is new, even if the
+  // string is identical (react-dom 19.2.4 updateProperties compares props with !==). A fresh
+  // { __html } on every render meant any re-render (this button's own hover, the cover hover, a
+  // phone rotating past 768px) replaced the <a> Payhip had bound, so the click went to payhip.com
+  // instead of opening the on-page cart. Memoizing keeps the object, so React leaves the <a> alone.
+  // Found and verified in the browser 2026-12-07.
+  const innerHtml = useMemo(() => ({ __html: html }), [html]);
   const primary = variant === "primary";
   const fill = primary ? (hovered ? "#0E45B5" : "#1254D9") : (hovered ? "#1254D9" : "transparent");
   return (
     <div
+      data-pb-short={isMobile && mobileLabel ? "true" : undefined}
       onMouseEnter={isMobile ? undefined : () => setHovered(true)}
       onMouseLeave={isMobile ? undefined : () => setHovered(false)}
       style={{
         ...buttonText,
         fontSize: 18, // desktop raised from 16 at Cooper's request; mobile buttons are always 18 (VISUAL_STANDARDS §1)
+        // Mobile: no letter-spacing and 12px side padding (with the <a> above) so "PURCHASE SCORE & PARTS - $30"
+        // (294px of text) stays on one line down to a 375px-wide phone instead of dropping "$30" (2026-12-07).
+        ...(isMobile && { letterSpacing: 0 }),
+        ["--pb-pad-x" as string]: isMobile ? "12px" : "24px",
         // Width comes from the wrapper in WorkDetail (fit to the longest label on desktop), so a
         // second button stretches to match the first.
         color: primary || hovered ? "#FFFFFF" : "#1254D9",
@@ -98,7 +118,7 @@ function PurchaseButton({ payhipId, label, variant = "primary", isMobile }: { pa
         border: `1.5px solid ${primary ? fill : "#1254D9"}`,
         transition: "background-color .2s ease, border-color .2s ease, color .2s ease",
       }}
-      dangerouslySetInnerHTML={{ __html: html }}
+      dangerouslySetInnerHTML={innerHtml}
     />
   );
 }
@@ -113,9 +133,10 @@ function InquireButton({ w, isMobile }: { w: ScoreWork; isMobile: boolean }) {
       style={{
         ...buttonText,
         fontSize: 18, // matches PurchaseButton
-        width: isMobile ? undefined : "fit-content", // matches PurchaseButton: shrink to the label on desktop
+        ...(isMobile && { letterSpacing: 0 }), // matches PurchaseButton on mobile
+        width: "100%", // fills the 420px column like the Purchase buttons
         display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-        padding: "15px 24px",
+        padding: isMobile ? "15px 12px" : "15px 24px",
         color: hovered ? "#FFFFFF" : "#1254D9",
         background: hovered ? "#1254D9" : "transparent",
         border: "1.5px solid #1254D9",
@@ -164,7 +185,8 @@ function PerusalViewer({ w, start, onClose, isMobile }: { w: ScoreWork; start: n
       style={{ position: "fixed", inset: 0, zIndex: 100, background: "rgba(2,2,1,0.94)", display: "flex", flexDirection: "column" }}
     >
       <div onClick={(e) => e.stopPropagation()} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: isMobile ? "12px 16px" : "16px 24px", color: "#FFFFFF", fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 500 }}>
-        <span>{w.title} <span style={{ color: "#9A9A95", margin: "0 8px" }}>|</span> Perusal score <span style={{ color: "#9A9A95", margin: "0 8px" }}>|</span> {i + 1}/{pages.length}</span>
+        {/* The page count only shows for multi-page perusals, like the arrows; "1/1" says nothing (Cooper, 2026-12-07). */}
+        <span>{w.title} <span style={{ color: "#9A9A95", margin: "0 8px" }}>|</span> Perusal score{pages.length > 1 && <>{" "}<span style={{ color: "#9A9A95", margin: "0 8px" }}>|</span> {i + 1}/{pages.length}</>}</span>
         <button type="button" onClick={onClose} aria-label="Close perusal score" style={{ ...navBtn(false), border: "none" }}>
           <X size={24} />
         </button>
@@ -195,6 +217,31 @@ function PerusalViewer({ w, start, onClose, isMobile }: { w: ScoreWork; start: n
           <button type="button" aria-label="Next page" disabled={i === pages.length - 1} onClick={next} style={navBtn(i === pages.length - 1)}><CaretRight size={22} /></button>
         </div>
       )}
+    </div>
+  );
+}
+
+// Open/close row for details a buyer checks before purchasing (first use: Instrumentation,
+// Cooper 2026-12-07, so directors can see whether their band can play the piece). Same look as the
+// "More about this work" toggle on /portfolio: hairlines above and below, small uppercase label,
+// a + that turns into an x, and the panel sliding open (grid rows 0fr -> 1fr). Starts closed.
+function Dropdown({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div style={{ borderTop: "1px solid #DCDBD7", borderBottom: "1px solid #DCDBD7" }}>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-controls={id}
+        style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, background: "transparent", border: "none", padding: "14px 0", cursor: "pointer", fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 600, letterSpacing: ".5px", textTransform: "uppercase", color: "#111111", textAlign: "left" }}
+      >
+        {label}
+        <Plus size={16} weight="bold" aria-hidden style={{ flexShrink: 0, transition: "transform .35s ease", transform: open ? "rotate(45deg)" : "rotate(0deg)" }} />
+      </button>
+      <div id={id} role="region" aria-label={label} aria-hidden={!open} style={{ display: "grid", gridTemplateRows: open ? "1fr" : "0fr", transition: "grid-template-rows .35s ease" }}>
+        <div style={{ overflow: "hidden", minHeight: 0 }}>{children}</div>
+      </div>
     </div>
   );
 }
@@ -236,10 +283,16 @@ export default function WorkDetail({ slug }: { slug: string }) {
   const closeViewer = () => setViewerOpen(false);
   const [imgHover, setImgHover] = useState(false);
   const hasPerusal = !!w.perusal?.length;
+  const isArrangement = w.category === "arrangement";
+  // Phones center the title and details lines, like the Marching Band row on /portfolio
+  // (Cooper, 2026-12-07). Controls keep their own layout: the audio player, the Instrumentation row
+  // and its list, the full-width buttons, and the fine print under them (left-aligned by Cooper's
+  // choice). The back link stays left. Desktop stays left-aligned.
+  const mobileAlign = isMobile ? ("center" as const) : undefined;
   const onSale = isOnSale(w);
   const scoreOnlyOnSale = isScoreOnlyOnSale(w);
   usePayhip(onSale);
-  const hasDetails = !!(w.programNote?.length || w.instrumentation?.length || w.premiere);
+  const hasDetails = !!(w.programNote?.length || w.premiere); // instrumentation lives in its dropdown
   const lifted = !isMobile && hasPerusal && imgHover;
 
   return (
@@ -263,7 +316,9 @@ export default function WorkDetail({ slug }: { slug: string }) {
               onMouseLeave={isMobile ? undefined : () => setImgHover(false)}
               aria-label={hasPerusal ? `Preview the ${w.title} score` : undefined}
               style={{
-                display: "flex", alignItems: "center", justifyContent: "center", width: "100%",
+                // Mobile: 64% wide and centered, so the title, audio and buttons start ~160px sooner on
+                // a phone (full width it was 443px tall and pushed the title below the fold; 2026-12-07).
+                display: "flex", alignItems: "center", justifyContent: "center", width: isMobile ? "64%" : "100%", margin: isMobile ? "0 auto" : undefined,
                 aspectRatio: "1200 / 1553", padding: 0, background: "#FFFFFF",
                 border: `1px solid ${lifted ? "#BDBCB6" : "#DCDBD7"}`, cursor: hasPerusal ? "pointer" : "default",
                 transition: "transform .2s ease, box-shadow .2s ease, border-color .2s ease",
@@ -271,7 +326,7 @@ export default function WorkDetail({ slug }: { slug: string }) {
                 boxShadow: lifted ? "0 10px 24px rgba(0,0,0,0.10)" : "0 0 0 rgba(0,0,0,0)",
               }}
             >
-              <Image src={w.image} alt={`${w.title} title page`} width={w.width} height={w.height} priority sizes="(max-width: 768px) 100vw, 480px" style={{ display: "block", width: "100%", height: "auto" }} />
+              <Image src={w.image} alt={`${w.title} title page`} width={w.width} height={w.height} priority sizes="(max-width: 768px) 64vw, 480px" style={{ display: "block", width: "100%", height: "auto" }} />
             </button>
             {hasPerusal && (
               <p style={{ fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 500, color: "#5A5A5A", textAlign: "center", margin: "12px 0 0" }}>
@@ -284,20 +339,50 @@ export default function WorkDetail({ slug }: { slug: string }) {
 
           {/* Essentials + purchase */}
           <FadeUp delay={350} onMount style={{ flex: 1, minWidth: 0, containerType: "inline-size" }}>
-            <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: titleFontSize(w, isMobile), lineHeight: 1.02, letterSpacing: "0", textTransform: "uppercase", color: "#111111", margin: 0 }}>
+            <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: titleFontSize(w, isMobile), lineHeight: 1.02, letterSpacing: "0", textTransform: "uppercase", color: "#111111", margin: 0, textAlign: mobileAlign }}>
               {w.titleLines ? w.titleLines.map((line, i) => <span key={i}>{i > 0 && <br />}{line}</span>) : w.title}
             </h1>
-            <div style={{ fontFamily: "var(--font-body)", fontSize: 20, fontWeight: 600, color: "#111111", marginTop: 16 }}>{w.ensemble}</div>
-            <div style={{ fontFamily: "var(--font-body)", fontSize: 18, color: "#5A5A5A", marginTop: 6 }}><Meta w={w} /></div>
+            <div style={{ fontFamily: "var(--font-body)", fontSize: 20, fontWeight: 600, color: "#111111", marginTop: 16, textAlign: mobileAlign }}>{w.ensemble}</div>
+            {/* Arrangements credit the arranger, matching the title page ("arr. COOPER MAPES"), so the piece
+                doesn't read as an original composition. */}
+            {isArrangement && <div style={{ fontFamily: "var(--font-body)", fontSize: 18, fontWeight: 500, color: "#3A3A3A", marginTop: 6 /* same as the details line below: one group, one gap */, textAlign: mobileAlign }}>arr. Cooper Mapes</div>}
+            <div style={{ fontFamily: "var(--font-body)", fontSize: 18, color: "#5A5A5A", marginTop: 6, textAlign: mobileAlign }}><Meta w={w} /></div>
 
-            <div style={{ marginTop: 40, maxWidth: isMobile ? undefined : 420 }}>
+            {/* Listen before buying: title, details, recording, then the purchase buttons. Same player
+                as the Marching Band row on /portfolio; side padding 0 so it lines up with the text. Its top line
+                says "Audio preview" rather than repeating the title printed just above, with no name line on
+                arrangements (both Cooper, 2026-12-07). */}
+            {w.audio && (
+              <div style={{ marginTop: 32 }}>
+                <AudioPlayer track={{ src: w.audio.src, title: "Audio preview", credit: isArrangement ? null : undefined, ariaName: w.title, length: w.audio.length }} padding="0" />
+              </div>
+            )}
+
+            {/* Reading order for a director (Cooper, 2026-12-07): what it is -> how it sounds -> can my
+                band play it (this) -> buy -> delivery and payment fine print. */}
+            {w.instrumentation?.length ? (
+              <div style={{ marginTop: w.audio ? 32 : 40, maxWidth: isMobile ? undefined : 420 }}>
+                <Dropdown id="work-instrumentation" label="Instrumentation">
+                  {/* Bulleted, one row per instrument family (Cooper, 2026-12-07). The 22px left padding gives the
+                      browser's bullet room so the text, not the bullet, lines up 22px in from the hairline. */}
+                  <ul style={{ listStyle: "disc", margin: 0, padding: "0 0 16px 22px", fontFamily: "var(--font-body)", fontSize: 18, lineHeight: 1.7, color: "#3A3A3A" }}>
+                    {w.instrumentation.map((x) => <li key={x}>{x}</li>)}
+                  </ul>
+                </Dropdown>
+              </div>
+            ) : null}
+
+            <div style={{ marginTop: w.audio || w.instrumentation?.length ? 32 : 40, maxWidth: isMobile ? undefined : 420 }}>
               {onSale ? (
-                // Desktop: the stack shrinks to its longest label and both buttons stretch to that
-                // width, so they're the same size. Mobile stays full width (easier tap target).
-                <div style={{ display: "flex", flexDirection: "column", gap: 12, width: isMobile ? undefined : "fit-content" }}>
+                // Both buttons fill the 420px column, so they share one right edge with the player and
+                // the text below (Cooper, 2026-12-07; they used to shrink to the longest label, ~360px).
+                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                   <PurchaseButton
                     payhipId={w.payhipId!}
                     label={`Purchase ${w.productLabel.includes("parts") ? "Score &amp; Parts" : "Score"} - $${w.price}`}
+                    // Phones drop "Purchase" from the long label so it stays on one line on 360px screens and
+                    // pairs with "Score Only - $5" below (Cooper, 2026-12-07). "Purchase Score - $10" already fits.
+                    mobileLabel={w.productLabel.includes("parts") ? `Score &amp; Parts - $${w.price}` : undefined}
                     isMobile={isMobile}
                   />
                   {scoreOnlyOnSale && (
@@ -307,15 +392,20 @@ export default function WorkDetail({ slug }: { slug: string }) {
               ) : (
                 <InquireButton w={w} isMobile={isMobile} />
               )}
-              <p style={{ fontFamily: "var(--font-body)", fontSize: 16, lineHeight: 1.7, color: "#5A5A5A", margin: "16px 0 0" }}>
+              <p style={{ fontFamily: "var(--font-body)", fontSize: 16, lineHeight: 1.7, color: "#5A5A5A", margin: "16px 0 0" /* left-aligned on phones too (Cooper, 2026-12-07) */ }}>
                 {onSale ? (
                   <>
-                    {/* fontWeight 600: <strong> defaults to 700, outside Piazzolla's allowed 400/500/600 */}
-                    This product includes the <strong style={{ fontWeight: 600 }}>{w.includes}</strong> to this composition.
-                    {scoreOnlyOnSale && <> Score Only includes the <strong style={{ fontWeight: 600 }}>score</strong> without parts.</>}
+                    {/* Replaced the "This product includes the ..." edition text (Cooper, 2026-12-07); the
+                        button labels already say which edition is which. */}
+                    Instant PDF download upon purchase.
+                    {/* Tells buyers the buttons hand off to Payhip (Cooper, 2026-12-07). Worded to stay true
+                        whether payhip.js opens its checkout as an overlay (desktop) or a new page. */}
+                    <span style={{ display: "block", marginTop: 12 }}>
+                      Music checkout is handled securely by Payhip.
+                    </span>
                     {/* Own block with a 12px gap so the PO line reads separately from the edition text. */}
                     <span style={{ display: "block", marginTop: 12 }}>
-                      Paying with a school purchase order? <InlineLink href={`/contact?topic=po&work=${encodeURIComponent(w.title)}`}>Request an invoice</InlineLink>.
+                      Paying with a school purchase order? <span style={{ whiteSpace: isMobile ? "nowrap" : undefined }}><InlineLink href={`/contact?topic=po&work=${encodeURIComponent(w.title)}`}>Request an invoice</InlineLink>.</span>
                     </span>
                   </>
                 ) : (
@@ -337,15 +427,8 @@ export default function WorkDetail({ slug }: { slug: string }) {
                   ))}
                 </div>
               ) : <div />}
+              {/* Instrumentation moved up into the dropdown beside the purchase buttons (2026-12-07). */}
               <div style={{ display: "flex", flexDirection: "column", gap: 32 }}>
-                {w.instrumentation?.length ? (
-                  <div>
-                    <h2 style={sectionHeading}>Instrumentation</h2>
-                    <ul style={{ listStyle: "none", margin: 0, padding: 0, fontFamily: "var(--font-body)", fontSize: 18, lineHeight: 1.7, color: "#3A3A3A" }}>
-                      {w.instrumentation.map((x) => <li key={x}>{x}</li>)}
-                    </ul>
-                  </div>
-                ) : null}
                 {w.premiere && (
                   <div>
                     <h2 style={sectionHeading}>Premiere</h2>

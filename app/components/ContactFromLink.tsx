@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import ContactSection from "./ContactSection";
 
-// Reads ?topic=&work= (sent by the /works pages) and hands them to the form.
+// Reads ?topic=&work= (sent by the work pages) and hands them to the form.
 // useSearchParams needs a <Suspense> boundary on a statically built page; see app/contact/page.tsx.
 export default function ContactFromLink() {
   const params = useSearchParams();

@@ -1,16 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ARRANGEMENT_WORKS, ENSEMBLE_WORKS, type ScoreWork } from "../lib/scoreWorks";
-import { AUDIO_PEAKS } from "../lib/audioPeaks";
 import { useIsMobile } from "../hooks/useIsMobile";
 import { FadeUp } from "./FadeUp";
 import PageGridPattern from "./PageGridPattern";
 import { CoverflowCarousel } from "./CoverflowCarousel";
-import { Plus } from "@phosphor-icons/react";
-import type WaveSurfer from "wavesurfer.js";
+import { AudioPlayer } from "./AudioPlayer";
+import { ArrowRight, Plus } from "@phosphor-icons/react";
 
 // ── Works data ────────────────────────────────────────────────────────────────
 // Filler until Cooper writes each piece's description (edit the `description` field per work).
@@ -52,101 +51,6 @@ const WORKS: Work[] = [
 function WorksPlayer({ works }: { works: Work[] }) {
   const [pfIndex,  setPfIndex]  = useState(0);
   const [aboutOpen, setAboutOpen] = useState(false);
-  const [playing,  setPlaying]  = useState(false);
-  const [wsReady,  setWsReady]  = useState(false);
-  const [elapsed,  setElapsed]  = useState(0);
-  const [playPressed, setPlayPressed] = useState(false);
-
-  const waveRef    = useRef<HTMLDivElement>(null);
-  const wsRef      = useRef<WaveSurfer | null>(null);
-  const fadeRef    = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  const isMobile = useIsMobile();
-
-  function stopFade() { if (fadeRef.current) { clearInterval(fadeRef.current); fadeRef.current = null; } }
-
-  function fadeOut(cb?: () => void) {
-    const ws = wsRef.current;
-    if (!ws || !ws.isPlaying()) { cb?.(); return; }
-    stopFade();
-    fadeRef.current = setInterval(() => {
-      const v = ws.getVolume();
-      if (v > 0.05) { ws.setVolume(Math.max(0, v - 0.05)); }
-      else { ws.setVolume(0); ws.pause(); stopFade(); cb?.(); }
-    }, 37);
-  }
-
-  function fadeIn() {
-    const ws = wsRef.current;
-    if (!ws) return;
-    const target = works[pfIndex].volume ?? 1;
-    ws.setVolume(0);
-    ws.play().catch(() => {});
-    stopFade();
-    fadeRef.current = setInterval(() => {
-      const v = ws.getVolume();
-      if (v < target - 0.05) { ws.setVolume(Math.min(target, v + 0.05)); }
-      else { ws.setVolume(target); stopFade(); }
-    }, 37);
-  }
-
-  // ── WaveSurfer init ────────────────────────────────────────────────────────
-  // Loads a track with its precomputed waveform (app/lib/audioPeaks.ts, made by
-  // scripts/make-peaks.py), so WaveSurfer draws at once instead of downloading and decoding
-  // the whole MP3 first. Falls back to decoding if a track has no peaks entry yet.
-  function loadTrack(ws: WaveSurfer, src: string) {
-    const p = AUDIO_PEAKS[src];
-    if (!p && process.env.NODE_ENV !== "production") console.warn(`No peaks for ${src}: run scripts/make-peaks.py`);
-    return (p ? ws.load(src, [p.peaks], p.duration) : ws.load(src))
-      .catch((e: Error) => { if (e?.name !== "AbortError") console.error(e); });
-  }
-
-  useEffect(() => {
-    if (!waveRef.current) return;
-    let destroyed = false;
-    (async () => {
-      const { default: WaveSurfer } = await import("wavesurfer.js");
-      if (destroyed || !waveRef.current) return;
-      const ws = WaveSurfer.create({
-        container: waveRef.current,
-        waveColor: "#CFCEC9",
-        progressColor: "#0B3A9A",
-        cursorWidth: 0,
-        barWidth: 2,
-        barGap: 1,
-        barRadius: 2,
-        height: 52,
-        normalize: true,
-        interact: true,
-      });
-      wsRef.current = ws;
-      ws.on("ready",       () => { if (!destroyed) { setWsReady(true); ws.setTime(0); } });
-      ws.on("finish",      () => { if (!destroyed) { setPlaying(false); setElapsed(0); } });
-      ws.on("timeupdate",  (t: number) => { if (!destroyed) setElapsed(t); });
-      loadTrack(ws, works[0].audio);
-    })();
-    return () => { destroyed = true; stopFade(); wsRef.current?.destroy(); wsRef.current = null; };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Load new track when carousel changes
-  useEffect(() => {
-    const ws = wsRef.current;
-    if (!ws) return;
-    fadeOut(() => {
-      setPlaying(false);
-      setWsReady(false);
-      setElapsed(0);
-      loadTrack(ws, works[pfIndex].audio);
-    });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pfIndex]);
-
-  function handlePlayPause() {
-    if (!wsReady) return;
-    if (playing) { fadeOut(() => setPlaying(false)); }
-    else { fadeIn(); setPlaying(true); }
-  }
 
   const work = works[pfIndex];
 
@@ -174,52 +78,11 @@ function WorksPlayer({ works }: { works: Work[] }) {
         </div>
       </FadeUp>
 
-      {/* ── Audio player ── */}
-      <>
-        <div style={{ display: "flex", justifyContent: "center", marginTop: 32 }}>
-          <div style={{
-            width: "100%",
-            maxWidth: 420,
-            background: "transparent",
-            padding: "14px 16px 12px",
-            display: "flex",
-            flexDirection: "column",
-            gap: 22,
-          }}>
-            {/* Top row: circle button + track info + timestamp */}
-            <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-              <button
-                onClick={handlePlayPause}
-                aria-label={playing ? "Pause" : "Play"}
-                onTouchStart={() => setPlayPressed(true)}
-                onTouchEnd={() => setPlayPressed(false)}
-                onTouchCancel={() => setPlayPressed(false)}
-                style={{ width: 40, height: 40, borderRadius: "50%", border: "1.5px solid #111111", background: "transparent", cursor: wsReady ? "pointer" : "default", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, transition: "transform 0.1s ease, opacity 0.1s ease", transform: isMobile && playPressed ? "scale(0.96)" : "scale(1)", opacity: isMobile && playPressed ? 0.75 : 1 }}
-              >
-                {playing
-                  ? <svg width="13" height="13" viewBox="0 0 24 24" fill="#111111"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-                  : <svg width="13" height="13" viewBox="0 0 24 24" fill="#111111" style={{ marginLeft: 2 }}><polygon points="5,3 19,12 5,21"/></svg>}
-              </button>
-              <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                <div>
-                  <div style={{ fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 600, letterSpacing: ".5px", textTransform: "uppercase", color: "#111111", lineHeight: 1.2 }}>
-                    {work.title}
-                  </div>
-                  <div style={{ fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 500, color: "#5A5A5A", marginTop: 3, lineHeight: 1.2 }}>
-                    Cooper Mapes
-                  </div>
-                </div>
-                <div style={{ fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 500, color: "#5A5A5A", letterSpacing: ".5px", flexShrink: 0 }}>
-                  {Math.floor(elapsed / 60)}:{String(Math.floor(elapsed % 60)).padStart(2, "0")}/{work.length}
-                </div>
-              </div>
-            </div>
-            {/* Waveform — always in DOM so WaveSurfer keeps its container */}
-            <div ref={waveRef} style={{ width: "100%" }} />
-          </div>
-        </div>
-      </>
-
+      {/* ── Audio player ── (shared with the work pages: AudioPlayer.tsx). Turning the carousel
+          swaps the track; the player fades the old one out and loads the new one. */}
+      <div style={{ display: "flex", justifyContent: "center", marginTop: 32 }}>
+        <AudioPlayer track={{ src: work.audio, title: work.title, length: work.length, volume: work.volume }} />
+      </div>
       {/* ── More about this work ── hidden until the descriptions are written (Cooper, 2026-12-03).
           Turn back on with SHOW_WORK_DETAILS. */}
       {SHOW_WORK_DETAILS && <>
@@ -263,7 +126,7 @@ function WorksPlayer({ works }: { works: Work[] }) {
 }
 
 // ── Title-page grid (Arrangements row and Ensemble/Chamber/Solo row) ──────────
-// The pieces live in app/lib/scoreWorks.ts (shared with the /works/<slug> pages); each
+// The pieces live in app/lib/scoreWorks.ts (shared with the /<slug> work pages); each
 // work's `category` decides which row lists it. Each card links to its work page.
 
 // One title-page card. Desktop hover: the frame lifts 4px, gains a soft shadow and a slightly darker border.
@@ -271,18 +134,20 @@ function EnsembleCard({ w, isMobile }: { w: ScoreWork; isMobile: boolean }) {
   const [hovered, setHovered] = useState(false);
   const lifted = !isMobile && hovered;
   return (
-    <Link href={`/works/${w.slug}`} style={{ display: "block", color: "inherit", textDecoration: "none" }}>
+    <Link href={`/${w.slug}`} style={{ display: "block", color: "inherit", textDecoration: "none" }}>
     <figure style={{ margin: 0 }} onMouseEnter={isMobile ? undefined : () => setHovered(true)} onMouseLeave={isMobile ? undefined : () => setHovered(false)}>
       {/* Fixed portrait-shaped box (letter ratio) with the page centered inside it, so portrait
           and landscape title pages share one caption line. The border is on the box, not the
           image, so a landscape page sits inside a portrait-shaped frame like the others. */}
-      <div style={{ aspectRatio: "1200 / 1553", display: "flex", alignItems: "center", justifyContent: "center", border: `1px solid ${lifted ? "#BDBCB6" : "#DCDBD7"}`, boxSizing: "border-box", transition: "transform .2s ease, box-shadow .2s ease, border-color .2s ease", transform: lifted ? "translateY(-4px)" : "none", boxShadow: lifted ? "0 10px 24px rgba(0,0,0,0.10)" : "0 0 0 rgba(0,0,0,0)" }}>
+      {/* Phones: 64% wide and centered, the same size as the cover on the work page itself, so a
+          row with one card doesn't fill a whole screen (Cooper, 2026-12-07). */}
+      <div style={{ width: isMobile ? "64%" : undefined, margin: isMobile ? "0 auto" : undefined, aspectRatio: "1200 / 1553", display: "flex", alignItems: "center", justifyContent: "center", border: `1px solid ${lifted ? "#BDBCB6" : "#DCDBD7"}`, boxSizing: "border-box", transition: "transform .2s ease, box-shadow .2s ease, border-color .2s ease", transform: lifted ? "translateY(-4px)" : "none", boxShadow: lifted ? "0 10px 24px rgba(0,0,0,0.10)" : "0 0 0 rgba(0,0,0,0)" }}>
         <Image
           src={w.image}
           alt={`${w.title} title page`}
           width={w.width}
           height={w.height}
-          sizes="(max-width: 768px) 100vw, 340px"
+          sizes="(max-width: 768px) 64vw, 340px"
           style={{ display: "block", width: "100%", height: "auto" }}
         />
       </div>
@@ -297,6 +162,14 @@ function EnsembleCard({ w, isMobile }: { w: ScoreWork; isMobile: boolean }) {
             </span>
           ))}
         </div>
+        {/* Phones have no hover lift, so the card says it opens something (Cooper, 2026-12-07). The arrow
+            drops 0.175em (2.8px at 16px): flex centering puts it at the middle of Piazzolla's tall line
+            box, which sits above the middle of the lowercase letters (measured in the browser). */}
+        {isMobile && (
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 12, fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 600, color: "#1254D9" }}>
+            {w.audio ? "View score & audio" : "View score"} <ArrowRight size={16} weight="bold" aria-hidden style={{ position: "relative", top: "0.175em" }} />
+          </div>
+        )}
       </figcaption>
     </figure>
     </Link>
@@ -461,9 +334,13 @@ export default function PortfolioSection({ initialOpen }: { initialOpen?: string
               <WorksPlayer works={MARCHING_BAND_WORKS} />
             </div>
           </CategoryRow>
-          <CategoryRow id="pf-ensemble" label="Ensemble/Chamber/Solo" mobileFontSize={ENSEMBLE_MOBILE_FONT_SIZE} open={openSection === "ensemble"} onToggle={() => toggle("ensemble")} isMobile={isMobile}>
-            <EnsembleGrid works={ENSEMBLE_WORKS} isMobile={isMobile} />
-          </CategoryRow>
+          {/* The row only appears once it has a visible piece: all of them are hidden for now
+              (Cooper, 2026-12-07). Un-hiding any piece in scoreWorks.ts brings the row back. */}
+          {ENSEMBLE_WORKS.length > 0 && (
+            <CategoryRow id="pf-ensemble" label="Ensemble/Chamber/Solo" mobileFontSize={ENSEMBLE_MOBILE_FONT_SIZE} open={openSection === "ensemble"} onToggle={() => toggle("ensemble")} isMobile={isMobile}>
+              <EnsembleGrid works={ENSEMBLE_WORKS} isMobile={isMobile} />
+            </CategoryRow>
+          )}
         </div>
         </FadeUp>
 
