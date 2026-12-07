@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, CaretLeft, CaretRight, Plus, X } from "@phosphor
 import { useIsMobile } from "../hooks/useIsMobile";
 import { FadeUp } from "./FadeUp";
 import { InlineLink } from "./InlineLink";
+import { SignupForm } from "./SignupForm";
 import { AudioPlayer } from "./AudioPlayer";
 import { getScoreWork, isOnSale, isScoreOnlyOnSale, type ScoreWork } from "../lib/scoreWorks";
 
@@ -412,6 +413,8 @@ export default function WorkDetail({ slug }: { slug: string }) {
                   <>Ask about the score and parts, a perusal copy, or performance plans.</>
                 )}
               </p>
+              {/* Mailing list, last in the column: visitors who don't buy tonight can still hear about the next piece. */}
+              <SignupForm isMobile={isMobile} />
             </div>
           </FadeUp>
         </div>
