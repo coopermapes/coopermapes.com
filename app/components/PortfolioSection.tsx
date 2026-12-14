@@ -176,8 +176,11 @@ function EnsembleCard({ w, isMobile }: { w: ScoreWork; isMobile: boolean }) {
   );
 }
 
+// Fades up when its row opens, the same shared <FadeUp> as the Marching Band carousel (it waits for
+// the title-page images, so the cards never fade in empty). Before 2026-12-14 the grid just popped in.
 function EnsembleGrid({ works, isMobile }: { works: ScoreWork[]; isMobile: boolean }) {
   return (
+    <FadeUp delay={0}>
     <div style={{
       display: "grid",
       // Desktop: three fixed-ish columns spread edge to edge of the row (first at the left
@@ -191,6 +194,7 @@ function EnsembleGrid({ works, isMobile }: { works: ScoreWork[]; isMobile: boole
     }}>
       {works.map(w => <EnsembleCard key={w.slug} w={w} isMobile={isMobile} />)}
     </div>
+    </FadeUp>
   );
 }
 
@@ -257,19 +261,9 @@ export default function PortfolioSection({ initialOpen }: { initialOpen?: string
     hardLoadChecked = true;
     if (isRefreshOfThisPage()) window.history.replaceState(null, "", window.location.pathname);
   }, [initialOpen]);
-  // Keep the footer on the bottom edge of the screen while both rows are closed:
-  // the section is at least (viewport - footer height) tall. Footer height depends on
-  // text wrapping, so it is measured (same approach as HomeSection).
-  const [footerH, setFooterH] = useState(0);
-  useEffect(() => {
-    const footer = document.querySelector("footer");
-    if (!footer) return;
-    const measure = () => setFooterH(footer.getBoundingClientRect().height);
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(footer);
-    return () => ro.disconnect();
-  }, [isMobile]);
+  // Keep the footer on the bottom edge of the screen while the rows are closed: the section is at
+  // least (viewport - footer height) tall. The footer publishes its measured height as --footer-h
+  // (Footer.tsx), so it's already known when this page mounts (no jump on page switch).
   // The open row is mirrored into the address (?open=...) without adding a history entry,
   // so the browser's Back button from a work page also lands on the opened row.
   const toggle = (k: Section) => {
@@ -279,7 +273,7 @@ export default function PortfolioSection({ initialOpen }: { initialOpen?: string
   };
 
   return (
-    <section id="portfolio" style={{ background: "#ffffff", paddingTop: "98px", boxSizing: "border-box", minHeight: `calc(100svh - ${footerH}px + 2px)`, position: "relative", overflow: "hidden" }}>
+    <section id="portfolio" style={{ background: "#ffffff", paddingTop: "98px", boxSizing: "border-box", minHeight: "calc(100svh - var(--footer-h, 0px) + 2px)", position: "relative", overflow: "hidden" }}>
       {!isMobile && <PageGridPattern blocks={PORTFOLIO_TILES} />}
       <div style={{
         position: "relative",

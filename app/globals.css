@@ -89,7 +89,56 @@ textarea:focus-visible {
 }
 
 html {
-  background: #020201;
+  /* White, matching the pages. Shows in iPhone overscroll. Was #020201 (from a dark-footer era,
+     41a042e), which showed as a black stripe in the old reserved scrollbar gutter. */
+  background: #FFFFFF;
+}
+
+/* Overlay scrollbar (Cooper, 2026-12-14). On mouse/trackpad devices the native scrollbar is
+   hidden, so it takes no space: no gutter, and no sideways jump between pages that scroll and
+   pages that don't. OverlayScrollbar.tsx draws a thin black bar floating over the right edge that
+   fades in while scrolling (or with the pointer near the edge) and out at rest. Phones keep their
+   native scrollbars, which already float. Rounded thumb = Cooper's choice, a deliberate
+   exception to the zero-radius rule. Tried and rejected the same day: native scrollbar recolors,
+   a square custom ::-webkit-scrollbar, and scrollbar-gutter: stable (left a visible strip). */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar {
+    display: none; /* Safari before 18.2, which lacks scrollbar-width */
+  }
+}
+.overlay-scrollbar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 14px; /* grab area; the visible thumb is narrower */
+  z-index: 1000; /* above the nav (100) and carousel arrows (200) */
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 500ms ease; /* fade out */
+}
+.overlay-scrollbar[data-visible] {
+  pointer-events: auto;
+  opacity: 1;
+  transition-duration: 300ms; /* fade in */
+}
+.overlay-scrollbar-thumb {
+  position: absolute;
+  top: 0;
+  right: 3px;
+  width: 6px;
+  border-radius: 3px;
+  background: #111111;
+  cursor: default;
+  touch-action: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .overlay-scrollbar {
+    transition: none;
+  }
 }
 
 body {
@@ -113,6 +162,33 @@ body {
   [data-fade] {
     transition: none !important;
     transform: none !important;
+  }
+}
+
+/* Background grid tiles crossfading on page switch (app/components/GridTiles.tsx). 700ms ease
+   matches Home's hover tiles. Reduced motion: swap instantly (outgoing tiles hidden outright,
+   since with no animation they would otherwise stay fully visible). */
+@keyframes grid-tile-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes grid-tile-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+.grid-tile-in {
+  animation: grid-tile-in 700ms ease both;
+}
+.grid-tile-out {
+  animation: grid-tile-out 700ms ease both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .grid-tile-in {
+    animation: none;
+  }
+  .grid-tile-out {
+    animation: none;
+    opacity: 0;
   }
 }
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Alfa_Slab_One, Piazzolla } from "next/font/google";
 import "./globals.css";
 import SiteChrome from "./components/SiteChrome";
+import OverlayScrollbar from "./components/OverlayScrollbar";
 import { PostHogProvider } from "./components/PostHogProvider";
 import { CONTACT_EMAIL } from "./lib/contact";
 
@@ -126,6 +127,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(ENTITY_JSONLD) }}
         />
+        <OverlayScrollbar />
         <PostHogProvider>
           <a href="#main-content" className="skip-link">Skip to main content</a>
           <SiteChrome>{children}</SiteChrome>

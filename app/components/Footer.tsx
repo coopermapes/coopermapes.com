@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { useIsMobileReady } from "../hooks/useIsMobile";
 import Image from "next/image";
 import EmailLink from "./EmailLink";
@@ -88,6 +88,23 @@ export default function Footer() {
     ro.observe(row);
     return () => ro.disconnect();
   }, [isMobile]);
+  // Publishes the footer's height as --footer-h on <html>, for pages that fill exactly one screen
+  // with the footer (Home, Portfolio: `calc(100svh - var(--footer-h) + 2px)`). The footer stays
+  // mounted across page switches, so the value is already right when the next page renders.
+  // Each page used to measure the footer itself after mounting, starting from 0: on every switch
+  // the footer painted a screen lower, then jumped up its own height (the stutter, 2026-12-14).
+  // useLayoutEffect sets it before the first paint, so first loads never show a wrong height.
+  const footerRef = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const footer = footerRef.current;
+    if (!footer) return;
+    const root = document.documentElement;
+    const publish = () => root.style.setProperty("--footer-h", `${footer.getBoundingClientRect().height}px`);
+    publish();
+    const ro = new ResizeObserver(publish);
+    ro.observe(footer);
+    return () => { ro.disconnect(); root.style.removeProperty("--footer-h"); };
+  }, []);
   const inline = !isMobile && wide;
   const logo = (
     <Image
@@ -101,7 +118,7 @@ export default function Footer() {
   );
 
   return (
-    <footer style={{
+    <footer ref={footerRef} style={{
       backgroundColor: "#EAEAEA",
       color: "#111111",
       padding: isMobile

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import GridPattern from "./GridPattern";
@@ -39,22 +39,14 @@ function HeroCta({ isMobile }: { isMobile: boolean }) {
 
 export default function HomeSection() {
   const isMobile = useIsMobile();
-  // Mobile only: the hero stretches so hero + footer exactly fill the viewport
-  // (footer's bottom edge lands on the bottom of the screen, no black below it).
-  // The footer's height depends on text wrapping, so it's measured, not hardcoded.
-  const [footerH, setFooterH] = useState(0);
+  // Hero + footer exactly fill the viewport on every screen, so the home page never scrolls: the
+  // footer keeps its size and the hero takes whatever height is left (Cooper, 2026-12-14; phones
+  // already worked this way, desktop used to be a full screen tall with the footer below it).
+  // The footer's height depends on text wrapping, so the footer measures itself and publishes it
+  // as --footer-h (Footer.tsx). The nav is fixed over the page, so the hero starts at the top
+  // behind it and pads 98px down to center its content in the visible space between nav and footer.
   // Mobile type scale is 16 / 18 / 20 — eyebrow is tertiary (16). Desktop stays fluid.
   const eyebrowSize = isMobile ? 16 : "clamp(16px,1.45vw,22px)";
-  useEffect(() => {
-    if (!isMobile) return;
-    const footer = document.querySelector("footer");
-    if (!footer) return;
-    const measure = () => setFooterH(footer.getBoundingClientRect().height);
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(footer);
-    return () => ro.disconnect();
-  }, [isMobile]);
 
   return (
     <section id="home">
@@ -66,9 +58,11 @@ export default function HomeSection() {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        minHeight: isMobile ? `calc(100svh - ${footerH}px + 2px)` : "calc(100vh - 98px)",
+        // +2px: the footer overlaps the section above it by 2px (marginTop: -2 in Footer.tsx), so the
+        // hero is 2px taller to land the footer's bottom edge exactly on the screen's bottom edge.
+        minHeight: "calc(100svh - var(--footer-h, 0px) + 2px)",
         background: "#ffffff",
-        paddingTop: isMobile ? 98 : 0,
+        paddingTop: 98,
       }}>
         <GridPattern interactive />
 
