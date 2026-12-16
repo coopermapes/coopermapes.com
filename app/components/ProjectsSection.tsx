@@ -251,7 +251,7 @@ export default function ProjectsSection({ reels = [] }: { reels?: Reel[] }) {
       number: "01",
       title: "Drum Corps Transcription & Analysis",
       description:
-        "A series of YouTube videos where I break down brass writing from some of my favorite drum corps productions. Every score is transcribed by hand, analyzed with music theory, and annotated to bring the intent of each piece to the surface.",
+        "A series of YouTube videos where I break down brass writing from some of my favorite drum corps productions. Every score is transcribed by hand, analyzed with my music theory skills, and annotated to discover the intent of each arrangement.",
       tags: ["YouTube", "Music Theory", "Analysis"],
       buttonLabel: "See All My Videos",
       buttonHref: "https://www.youtube.com/@coopermapes",
@@ -285,7 +285,7 @@ export default function ProjectsSection({ reels = [] }: { reels?: Reel[] }) {
       lift: true,
       title: "Drum Corps Historical Scores Graph",
       description:
-        "An interactive chart plotting five decades of drum corps Finals scores for seven of the activity's top corps. Overlay two corps head-to-head, flip between score and placement, measure the gap to each year's champion, or open the correlation matrix to see which corps' scores trend together.",
+        "An interactive chart plotting five decades of drum corps Finals scores for seven of the activity's top corps. Try it out and see how your favorite corps holds up competitively.",
       tags: ["Data Viz", "Statistics", "Web Tool"],
       buttonLabel: "Check The Scores",
       buttonHref: "/dci-historical-performance.html",
@@ -303,7 +303,7 @@ export default function ProjectsSection({ reels = [] }: { reels?: Reel[] }) {
       lift: true,
       title: "Theoretically 01",
       description:
-        "An ear-training game I built to stay on top of chord recognition, styled after late-'90s music software with a vintage '01 tag (my birth year). Three modes: chord trainer, note guesser, and rhythm identifier.",
+        "An ear-training game I built to test my own aural skills. The site models late-'90s music software. There are three modes: chord trainer, note guesser, and rhythm identifier.",
       tags: ["Ear Training", "Daily Puzzle", "Web Game"],
       buttonLabel: "Visit Theoretically 01",
       buttonHref: "https://theoretically.io/",

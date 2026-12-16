@@ -8,9 +8,7 @@ export const metadata = {
 };
 
 export default function AboutPage() {
-  return (
-    <div style={{ paddingTop: 98 }}>
-      <AboutSection />
-    </div>
-  );
+  // No top padding here: AboutSection pads itself, so its background grid starts at the top of
+  // the window like every other page's.
+  return <AboutSection />;
 }

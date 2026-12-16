@@ -51,7 +51,8 @@ function Field({
 }
 
 // Topic dropdown. Work pages link here with ?topic=score|po&work=<title> to preselect a
-// topic and start the message (store decisions, status.md 2026-11-29).
+// topic and start the message (store decisions, status.md 2026-11-29). The home hero's
+// Get In Touch button links with ?topic=arranging (2026-12-15).
 const TOPICS = [
   { id: "general", label: "General inquiry" },
   { id: "arranging", label: "Arranging or commission" },
@@ -104,7 +105,9 @@ export default function ContactSection({ initialTopic, initialWork }: { initialT
   }
 
   return (
-    <section style={{ position: "relative", overflow: "hidden", background: "#FFFFFF", minHeight: "calc(100vh - 98px)" }}>
+    // Starts at the top of the window, behind the nav, with the nav's 98px as top padding (same as
+    // Home and Portfolio), so the background grid lines up with every other page.
+    <section style={{ position: "relative", overflow: "hidden", background: "#FFFFFF", paddingTop: 98, boxSizing: "border-box", minHeight: "100vh" }}>
       {!isMobile && <GridPattern interactive={false} />}
 
       <div style={{

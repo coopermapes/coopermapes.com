@@ -1,39 +1,49 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import GridPattern from "./GridPattern";
 import { useIsMobile } from "../hooks/useIsMobile";
 import { FadeUp } from "./FadeUp";
 
-function HeroCta({ isMobile }: { isMobile: boolean }) {
-  const router = useRouter();
-  const btnRef = useRef<HTMLButtonElement>(null);
+// Hero buttons. "solid" is the main action (blue fill); "outline" is the second action (blue
+// border and text on white) so the two never compete; on hover it fills blue like the solid one.
+// They are links (next/link), not buttons, because they navigate: middle-click and "open in new
+// tab" work, and screen readers announce them as links.
+const BLUE = "#1254D9";
+const BLUE_HOVER = "#0E45B5";
+
+function HeroButton({ href, variant, isMobile, children }: {
+  href: string; variant: "solid" | "outline"; isMobile: boolean; children: React.ReactNode;
+}) {
+  const [hovered, setHovered] = useState(false);
   const [pressed, setPressed] = useState(false);
+  const solid = variant === "solid";
+  const filled = solid || hovered;
 
   return (
-    <button
-      ref={btnRef}
-      type="button"
-      onClick={() => router.push("/portfolio")}
-      onMouseEnter={isMobile ? undefined : (e) => { const b = e.currentTarget; b.style.background = "#0E45B5"; b.style.borderColor = "#0E45B5"; }}
-      onMouseLeave={isMobile ? undefined : (e) => { const b = e.currentTarget; b.style.background = "#1254D9"; b.style.borderColor = "#1254D9"; }}
+    <Link
+      href={href}
+      onMouseEnter={isMobile ? undefined : () => setHovered(true)}
+      onMouseLeave={isMobile ? undefined : () => setHovered(false)}
       onTouchStart={() => setPressed(true)}
       onTouchEnd={() => setPressed(false)}
       onTouchCancel={() => setPressed(false)}
       style={{
         fontFamily: "var(--font-body)", fontSize: 18, fontWeight: 600, letterSpacing: ".8px", textTransform: "uppercase",
-        color: "#ffffff", display: "inline-flex", alignItems: "center", justifyContent: "center",
-        cursor: "pointer", lineHeight: 1, border: "1.5px solid #1254D9", padding: "15px 21px",
-        background: "#1254D9", borderRadius: 0,
-        transition: "background-color .2s ease, border-color .2s ease, transform 0.1s ease, opacity 0.1s ease",
+        display: "inline-flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box",
+        cursor: "pointer", lineHeight: 1, padding: "15px 21px", borderRadius: 0, textDecoration: "none", whiteSpace: "nowrap",
+        color: filled ? "#ffffff" : BLUE,
+        background: filled ? (solid && hovered ? BLUE_HOVER : BLUE) : "#ffffff",
+        border: `1.5px solid ${solid && hovered ? BLUE_HOVER : BLUE}`,
+        transition: "background-color .2s ease, border-color .2s ease, color .2s ease, transform 0.1s ease, opacity 0.1s ease",
         transform: isMobile && pressed ? "scale(0.96)" : "scale(1)",
         opacity: isMobile && pressed ? 0.75 : 1,
       }}
     >
-      Explore My Works
-    </button>
+      {children}
+    </Link>
   );
 }
 
@@ -119,9 +129,24 @@ export default function HomeSection() {
             </FadeUp>
           </div>
 
-          {/* CTA */}
-          <FadeUp delay={1050} style={{ marginTop: 36 }}>
-            <HeroCta isMobile={isMobile} />
+          {/* Availability (Cooper, 2026-12-15). Plain text: the Get In Touch button does the linking. */}
+          <FadeUp delay={1000} style={{ marginTop: isMobile ? 18 : 20 }}>
+            <p style={{ fontFamily: "var(--font-body)", fontSize: isMobile ? 18 : 20, fontWeight: 400, lineHeight: 1.5, color: "#5A5A5A", margin: 0, textWrap: "balance" as React.CSSProperties["textWrap"] }}>
+              Now accepting clients and arrangement commissions for the fall 2027 marching season.
+            </p>
+          </FadeUp>
+
+          {/* CTAs. Desktop: side by side, equal widths (inline-grid with two 1fr columns sizes both
+              to the wider label). Phones: stacked, Get In Touch on top, both as wide as the longer
+              label (one 1fr column), not full width: full-width bars looked oversized (Cooper, 2026-12-15). */}
+          <FadeUp delay={1150} style={{ marginTop: isMobile ? 28 : 32 }}>
+            <div style={isMobile
+              ? { display: "inline-grid", gridTemplateColumns: "1fr", gap: 12 }
+              : { display: "inline-grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+              {/* Get In Touch is the main action (Cooper, 2026-12-15): first and solid. */}
+              <HeroButton href="/contact?topic=arranging" variant="solid" isMobile={isMobile}>Get In Touch</HeroButton>
+              <HeroButton href="/portfolio" variant="outline" isMobile={isMobile}>Explore My Works</HeroButton>
+            </div>
           </FadeUp>
         </div>
       </div>

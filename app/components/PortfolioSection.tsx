@@ -29,12 +29,16 @@ const PORTFOLIO_TILES: [number, number][] = [
 ];
 
 // "More about this work" panel under the Marching Band player (description + achievements).
-// Off for now: every description is still PLACEHOLDER_DESCRIPTION.
-const SHOW_WORK_DETAILS = false;
+// Shown per work, only when it has something real to say: a written description (not
+// PLACEHOLDER_DESCRIPTION) or an achievements list. Placeholder text never renders.
+// Cooper, 2026-12-15: achievements on for Eternal Spire and Escher Sketch; descriptions to come.
+const hasRealDescription = (w: Work) => w.description !== PLACEHOLDER_DESCRIPTION;
+const hasAchievements = (w: Work) => !!w.achievements && w.achievements.length > 0;
+const hasWorkDetails = (w: Work) => hasRealDescription(w) || hasAchievements(w);
 
 const WORKS: Work[] = [
-  { slot: "pf-spire",     title: "Eternal Spire",     type: "Marching Band",  year: "2026", length: "7:03", image: "/portfolio/images/pf-spire.jpeg",     audio: "/portfolio/audio/eternal-spire.mp3",    posY: 50, description: PLACEHOLDER_DESCRIPTION, achievements: ["Grand Champion - Tupelo Regional Competition", "Grand Champion - MHSAA 6A State Championship", "Participant - BOA Middle Tennessee Regional"] },
-  { slot: "pf-escher",    title: "Escher Sketch",     type: "Marching Band",  year: "2025", length: "6:21", image: "/portfolio/images/pf-escher.jpeg",    audio: "/portfolio/audio/escher-sketch.mp3",    posY: 2 , description: PLACEHOLDER_DESCRIPTION, achievements: ["Finalist - BOA Memphis Regional", "2nd Place - ICC Tomahawk Marching Band Championship", "2nd Place - MHSAA State Championship"] },
+  { slot: "pf-spire",     title: "Eternal Spire",     type: "Marching Band",  year: "2026", length: "7:03", image: "/portfolio/images/pf-spire.jpeg",     audio: "/portfolio/audio/eternal-spire.mp3",    posY: 50, description: PLACEHOLDER_DESCRIPTION, achievements: ["Grand Champion - MHSAA 6A State Championship", "Grand Champion - Mississippi Invitational Marching Classic","All Superior Ratings - MHSAA State Evaluations", "Participant - BOA Middle Tennessee Regional"] },
+  { slot: "pf-escher",    title: "Escher Sketch",     type: "Marching Band",  year: "2025", length: "6:21", image: "/portfolio/images/pf-escher.jpeg",    audio: "/portfolio/audio/escher-sketch.mp3",    posY: 2 , description: PLACEHOLDER_DESCRIPTION, achievements: ["Finalist - BOA Memphis Regional", "2nd Place - MHSAA State Championship", "2nd Place - ICC Tomahawk Marching Band Championship", "All Superior Ratings - MHSAA State Evaluations"] },
   { slot: "pf-calmstorm", title: "In Calm and Storm", type: "Drum Corps",     year: "2026", length: "3:33", image: "/portfolio/images/pf-calmstorm.jpeg", audio: "/portfolio/audio/in-calm-and-storm.mp3", posY: 50, description: PLACEHOLDER_DESCRIPTION },
   { slot: "pf-ramayana",  title: "Ramayana",          type: "Drum Corps",     year: "2025", length: "2:00", image: "/portfolio/images/pf-ramayana.jpeg",  audio: "/portfolio/audio/ramayana.mp3",          posY: 16, description: PLACEHOLDER_DESCRIPTION },
   { slot: "pf-grace",     title: "Amazing Grace",     type: "Brass Ensemble", year: "2024", length: "1:51", image: "/portfolio/images/pf-grace.jpeg",     audio: "/portfolio/audio/amazing-grace.mp3",    posY: 50, description: PLACEHOLDER_DESCRIPTION },
@@ -51,6 +55,7 @@ const WORKS: Work[] = [
 function WorksPlayer({ works }: { works: Work[] }) {
   const [pfIndex,  setPfIndex]  = useState(0);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const isMobile = useIsMobile();
 
   const work = works[pfIndex];
 
@@ -83,9 +88,9 @@ function WorksPlayer({ works }: { works: Work[] }) {
       <div style={{ display: "flex", justifyContent: "center", marginTop: 32 }}>
         <AudioPlayer track={{ src: work.audio, title: work.title, length: work.length, volume: work.volume }} />
       </div>
-      {/* ── More about this work ── hidden until the descriptions are written (Cooper, 2026-12-03).
-          Turn back on with SHOW_WORK_DETAILS. */}
-      {SHOW_WORK_DETAILS && <>
+      {/* ── More about this work ── only for works with a real description or achievements
+          (see hasWorkDetails above). */}
+      {hasWorkDetails(work) && <>
         <div style={{ display: "flex", justifyContent: "center", marginTop: 8 }}>
           <div style={{ width: "100%", maxWidth: 420, borderTop: "1px solid #DCDBD7", borderBottom: "1px solid #DCDBD7" }}>
             <button
@@ -93,25 +98,49 @@ function WorksPlayer({ works }: { works: Work[] }) {
               onClick={() => setAboutOpen(o => !o)}
               aria-expanded={aboutOpen}
               aria-controls="work-about"
-              style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, background: "transparent", border: "none", padding: "14px 16px", cursor: "pointer", fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 600, letterSpacing: ".5px", textTransform: "uppercase", color: "#111111", textAlign: "left" }}
+              // Phones center the label to match the centered page; the + stays pinned right
+              // (absolute) so it doesn't push the label off center (Cooper, 2026-12-15).
+              style={isMobile
+                ? { position: "relative", width: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: "transparent", border: "none", padding: "14px 40px", cursor: "pointer", fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 600, letterSpacing: ".5px", textTransform: "uppercase", color: "#111111", textAlign: "center" }
+                : { width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, background: "transparent", border: "none", padding: "14px 16px", cursor: "pointer", fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 600, letterSpacing: ".5px", textTransform: "uppercase", color: "#111111", textAlign: "left" }}
             >
-              More about this work
-              <Plus size={16} weight="bold" aria-hidden style={{ flexShrink: 0, transition: "transform .35s ease", transform: aboutOpen ? "rotate(45deg)" : "rotate(0deg)" }} />
+              Achievements
+              <Plus size={16} weight="bold" aria-hidden style={{ flexShrink: 0, transition: "transform .35s ease", transform: aboutOpen ? "rotate(45deg)" : "rotate(0deg)", ...(isMobile ? { position: "absolute", right: 16, top: "50%", marginTop: -8 } : {}) }} />
             </button>
             <div id="work-about" role="region" aria-hidden={!aboutOpen} style={{ display: "grid", gridTemplateRows: aboutOpen ? "1fr" : "0fr", transition: "grid-template-rows .35s ease" }}>
               <div style={{ overflow: "hidden", minHeight: 0 }}>
-                <p style={{ fontFamily: "var(--font-body)", fontSize: 18, lineHeight: 1.7, color: "#5A5A5A", margin: 0, padding: "4px 16px 20px" }}>
-                  {work.description}
-                </p>
-                {work.achievements && work.achievements.length > 0 && (
-                  <div style={{ padding: "0 16px 20px" }}>
-                    <div style={{ fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 600, letterSpacing: ".5px", textTransform: "uppercase", color: "#111111", marginBottom: 6 }}>
-                      Achievements
-                    </div>
-                    <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
-                      {work.achievements.map(a => (
-                        <li key={a} style={{ fontFamily: "var(--font-body)", fontSize: 18, lineHeight: 1.6, color: "#5A5A5A" }}>{a}</li>
-                      ))}
+                {hasRealDescription(work) && (
+                  <p style={{ fontFamily: "var(--font-body)", fontSize: 18, lineHeight: 1.7, color: "#5A5A5A", margin: 0, padding: "4px 16px 20px", textAlign: isMobile ? "center" : undefined }}>
+                    {work.description}
+                  </p>
+                )}
+                {hasAchievements(work) && work.achievements && (
+                  <div style={{ padding: hasRealDescription(work) ? "0 16px 20px" : "4px 16px 20px" }}>
+                    {/* The toggle itself reads "Achievements", so this subheading only appears
+                        when a description sits above the list. */}
+                    {hasRealDescription(work) && (
+                      <div style={{ fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 600, letterSpacing: ".5px", textTransform: "uppercase", color: "#111111", marginBottom: 6, textAlign: isMobile ? "center" : undefined }}>
+                        Achievements
+                      </div>
+                    )}
+                    {/* Phones: centered like the rest of the page. Each entry is written "Award - Competition";
+                        phones split it at the " - " into two lines (award 18px weight 600 for contrast, then competition 16px, so
+                        "Mississippi Invitational Marching Classic" fits one line down to 375px) with no dash,
+                        and 10px between entries so each pair reads as one item (Cooper, 2026-12-15).
+                        Desktop shows the entry as written, on one line. */}
+                    <ul style={isMobile
+                      ? { margin: 0, padding: 0, listStyle: "none", textAlign: "center", display: "flex", flexDirection: "column", gap: 10 }
+                      : { margin: 0, padding: 0, listStyle: "none" }}>
+                      {work.achievements.map(a => {
+                        const split = a.indexOf(" - ");
+                        return (
+                          <li key={a} style={{ fontFamily: "var(--font-body)", fontSize: 18, lineHeight: 1.6, color: "#5A5A5A", textWrap: isMobile ? "balance" : undefined } as React.CSSProperties}>
+                            {isMobile && split > 0
+                              ? <><span style={{ display: "block", fontWeight: 600 }}>{a.slice(0, split)}</span><span style={{ display: "block", fontSize: 16 }}>{a.slice(split + 3)}</span></>
+                              : a}
+                          </li>
+                        );
+                      })}
                     </ul>
                   </div>
                 )}

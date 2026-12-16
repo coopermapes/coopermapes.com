@@ -166,7 +166,9 @@ export default function AboutSection() {
     setActiveLogo(prev => prev === src ? null : src);
   };
   return (
-    <div style={{ position: "relative", overflow: "hidden", minHeight: "calc(100vh - 98px)", background: "#FFFFFF" }}>
+    // Starts at the top of the window, behind the nav, with the nav's 98px as top padding (same as
+    // Home and Portfolio), so the background grid lines up with every other page.
+    <div style={{ position: "relative", overflow: "hidden", paddingTop: 98, boxSizing: "border-box", minHeight: "100vh", background: "#FFFFFF" }}>
       {!isMobile && <AboutGridPattern />}
 
       <div style={{
@@ -268,25 +270,27 @@ export default function AboutSection() {
               Mobile: the first paragraph sits below the photo, too low to trip the scroll trigger,
               so it starts on page load; the later paragraphs and logos still fade in on scroll.
               Alignment: justified on desktop, left on mobile — justified at ~30 chars/line left 30 of
-              51 lines with gaps over 2x a normal space (worst 35px vs ~4px), measured 2026-11-28. */}
+              51 lines with gaps over 2x a normal space (worst 35px vs ~4px), measured 2026-11-28.
+              Size: 20px / line-height 1.8 on desktop; 18px / 1.6 on mobile (Cooper, 2026-12-15): at 20px
+              a phone line held ~33 characters and the 36px line gap made each line read as its own row. */}
           <FadeUp delay={isMobile ? 150 : 500} onMount>
-            <p style={{ fontFamily: "var(--font-body)", fontSize: 20, color: "#3A3A3A", lineHeight: 1.8, marginTop: 28, textAlign: isMobile ? "left" : "justify", textWrap: "pretty" as React.CSSProperties["textWrap"] }}>
+            <p style={{ fontFamily: "var(--font-body)", fontSize: isMobile ? 18 : 20, color: "#3A3A3A", lineHeight: isMobile ? 1.6 : 1.8, marginTop: 28, textAlign: isMobile ? "left" : "justify", textWrap: "pretty" as React.CSSProperties["textWrap"] }}>
               Cooper Mapes is an arranger, composer, and educator who writes for marching and concert bands. Since 2025 he has been the winds arranger for Olive Branch High School in Olive Branch, Mississippi. His 2025 arrangement, <em>Escher Sketch</em>, helped the band to its first Bands of America (BOA) Regional Finals appearance in Memphis, Tennessee. In 2026, with his arrangement <em>Eternal Spire</em>, the band was named Grand Champion at the Mississippi High School Activities Association (MHSAA) 6A State Championship.
             </p>
           </FadeUp>
           <FadeUp delay={isMobile ? 200 : 650} onMount={!isMobile}>
-            <p style={{ fontFamily: "var(--font-body)", fontSize: 20, color: "#3A3A3A", lineHeight: 1.8, marginTop: 18, textAlign: isMobile ? "left" : "justify", textWrap: "pretty" as React.CSSProperties["textWrap"] }}>
+            <p style={{ fontFamily: "var(--font-body)", fontSize: isMobile ? 18 : 20, color: "#3A3A3A", lineHeight: isMobile ? 1.6 : 1.8, marginTop: 18, textAlign: isMobile ? "left" : "justify", textWrap: "pretty" as React.CSSProperties["textWrap"] }}>
               Mapes has taught at Hernando High School in Hernando, Mississippi, since 2019 as a brass and field technician, in the program led by Len Killough, his own high school band director. There he teaches weekly mellophone sectionals and advises the band&apos;s student leaders. He was on staff for the band&apos;s first BOA Super Regional Class 2A championship in Indianapolis, Indiana, in 2025. He has also taught on the visual staff of the Memphis Blues Drum and Bugle Corps and teaches private French horn lessons to middle and high school students. He is the author of <em>The Unity of Sound</em>, a guide to balance and ensemble playing for marching brass.
             </p>
           </FadeUp>
           <FadeUp delay={isMobile ? 250 : 800} onMount={!isMobile}>
-            <p style={{ fontFamily: "var(--font-body)", fontSize: 20, color: "#3A3A3A", lineHeight: 1.8, marginTop: 18, textAlign: isMobile ? "left" : "justify", textWrap: "pretty" as React.CSSProperties["textWrap"] }}>
+            <p style={{ fontFamily: "var(--font-body)", fontSize: isMobile ? 18 : 20, color: "#3A3A3A", lineHeight: isMobile ? 1.6 : 1.8, marginTop: 18, textAlign: isMobile ? "left" : "justify", textWrap: "pretty" as React.CSSProperties["textWrap"] }}>
               Mapes also composes for concert band and chamber ensembles. His Grade 3 concert band work <em>Mirage</em> was premiered by the Hernando High School Symphonic Band in April 2026. He publishes his catalog through his own company, Keynote Music Publishing. Recordings of his work are on the{" "}
 <InlineLink href="/portfolio">Selected Works page</InlineLink>.
             </p>
           </FadeUp>
           <FadeUp delay={isMobile ? 300 : 950} onMount={!isMobile}>
-            <p style={{ fontFamily: "var(--font-body)", fontSize: 20, color: "#3A3A3A", lineHeight: 1.8, marginTop: 18, textAlign: isMobile ? "left" : "justify", textWrap: "pretty" as React.CSSProperties["textWrap"] }}>
+            <p style={{ fontFamily: "var(--font-body)", fontSize: isMobile ? 18 : 20, color: "#3A3A3A", lineHeight: isMobile ? 1.6 : 1.8, marginTop: 18, textAlign: isMobile ? "left" : "justify", textWrap: "pretty" as React.CSSProperties["textWrap"] }}>
               Mapes holds a Master of Music in Composition from the University of Memphis, where he is now pursuing a Doctor of Musical Arts in Composition. He also holds a Bachelor of Arts in Music, magna cum laude, from the University of Mississippi. His composition teachers include Dr. Mahir Cetiz, Dr. Kamran İnce, and Dr. Victor Agudelo. He began writing music at age 12, after downloading MuseScore. He still plays French horn with the Magnolia Winds in Oxford, Mississippi.
             </p>
           </FadeUp>
