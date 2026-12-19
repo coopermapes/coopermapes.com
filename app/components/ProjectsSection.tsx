@@ -29,7 +29,7 @@ function ProjectButton({ href, label }: { href: string; label: string }) {
         padding: "16px 24px",
         fontSize: isMobile ? 18 : 16,
         fontWeight: 600,
-        letterSpacing: ".8px",
+        letterSpacing: "0.05em",
         textTransform: "uppercase",
         cursor: "pointer",
         transition: "background-color .2s ease, border-color .2s ease, transform 0.1s ease, opacity 0.1s ease",
@@ -64,7 +64,7 @@ function TagPill({ label }: { label: string }) {
     <span style={{
       display: "inline-block",
       background: "#EAEAEA",
-      color: "#4A4A4A",
+      color: "#3A3A3A",
       fontFamily: "var(--font-body)",
       fontSize: 16,
       fontWeight: 600,
@@ -98,7 +98,7 @@ function ProjectMedia({ children, lift }: { children: React.ReactNode; lift?: bo
       onMouseEnter={lift && !isMobile ? () => setHovered(true) : undefined}
       onMouseLeave={lift && !isMobile ? () => setHovered(false) : undefined}
       style={{
-        width: "100%", background: "#FFFFFF", border: `1px solid ${lifted ? "#BDBCB6" : "#DCDBD7"}`, overflow: "hidden",
+        width: "100%", background: "#FFFFFF", border: `1px solid ${lifted ? "#BCBCBC" : "#DBDBDB"}`, overflow: "hidden",
         transition: "transform .2s ease, box-shadow .2s ease, border-color .2s ease",
         transform: lifted ? "translateY(-4px)" : "none",
         boxShadow: lifted ? "0 10px 24px rgba(0,0,0,0.10)" : "0 0 0 rgba(0,0,0,0)",
@@ -140,7 +140,7 @@ function ReelCard({ reel, isMobile }: { reel: Reel; isMobile: boolean }) {
     >
       <div style={{
         position: "relative", aspectRatio: "9 / 16", overflow: "hidden", background: "#FFFFFF",
-        border: `1px solid ${lifted ? "#BDBCB6" : "#DCDBD7"}`, boxSizing: "border-box",
+        border: `1px solid ${lifted ? "#BCBCBC" : "#DBDBDB"}`, boxSizing: "border-box",
         transition: "transform .2s ease, box-shadow .2s ease, border-color .2s ease",
         transform: lifted ? "translateY(-4px)" : "none",
         boxShadow: lifted ? "0 10px 24px rgba(0,0,0,0.10)" : "0 0 0 rgba(0,0,0,0)",
@@ -335,7 +335,7 @@ export default function ProjectsSection({ reels = [] }: { reels?: Reel[] }) {
   const allProjects: Project[] = reelsProject ? [reelsProject, ...projects] : projects;
 
   return (
-    <section id="projects" style={{ background: "#ffffff", paddingTop: "98px", position: "relative", overflow: "hidden" }}>
+    <section id="projects" style={{ background: "#ffffff", paddingTop: "96px", position: "relative", overflow: "hidden" }}>
       {!isMobile && <PageGridPattern blocks={PROJECTS_TILES} />}
 
       {/* ── Section header ── */}
@@ -390,7 +390,7 @@ export default function ProjectsSection({ reels = [] }: { reels?: Reel[] }) {
               margin: "0 auto",
               padding: isMobile ? "0 clamp(20px,5vw,40px)" : "0 clamp(24px,5vw,64px)",
             }}>
-              <div style={{ borderTop: "1px solid #E2E1DC" }} />
+              <div style={{ borderTop: "1px solid #E1E1E1" }} />
             </div>
             <div style={{
               maxWidth: 1180,
@@ -425,7 +425,7 @@ export default function ProjectsSection({ reels = [] }: { reels?: Reel[] }) {
                   }}>
                     {project.title}
                   </h2>
-                  <p style={{ fontSize: 18, lineHeight: 1.65, color: "#4A4A4A", margin: "20px 0 0", maxWidth: 430, textAlign: "left" }}>
+                  <p style={{ fontSize: 18, lineHeight: 1.65, color: "#3A3A3A", margin: "20px 0 0", maxWidth: 430, textAlign: "left" }}>
                     {project.description}
                   </p>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 20 }}>

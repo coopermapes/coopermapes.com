@@ -92,7 +92,7 @@ function WorksPlayer({ works }: { works: Work[] }) {
           (see hasWorkDetails above). */}
       {hasWorkDetails(work) && <>
         <div style={{ display: "flex", justifyContent: "center", marginTop: 8 }}>
-          <div style={{ width: "100%", maxWidth: 420, borderTop: "1px solid #DCDBD7", borderBottom: "1px solid #DCDBD7" }}>
+          <div style={{ width: "100%", maxWidth: 420, borderTop: "1px solid #DBDBDB", borderBottom: "1px solid #DBDBDB" }}>
             <button
               type="button"
               onClick={() => setAboutOpen(o => !o)}
@@ -101,8 +101,8 @@ function WorksPlayer({ works }: { works: Work[] }) {
               // Phones center the label to match the centered page; the + stays pinned right
               // (absolute) so it doesn't push the label off center (Cooper, 2026-12-15).
               style={isMobile
-                ? { position: "relative", width: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: "transparent", border: "none", padding: "14px 40px", cursor: "pointer", fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 600, letterSpacing: ".5px", textTransform: "uppercase", color: "#111111", textAlign: "center" }
-                : { width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, background: "transparent", border: "none", padding: "14px 16px", cursor: "pointer", fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 600, letterSpacing: ".5px", textTransform: "uppercase", color: "#111111", textAlign: "left" }}
+                ? { position: "relative", width: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: "transparent", border: "none", padding: "16px 40px", cursor: "pointer", fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase", color: "#111111", textAlign: "center" }
+                : { width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, background: "transparent", border: "none", padding: "16px 16px", cursor: "pointer", fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase", color: "#111111", textAlign: "left" }}
             >
               Achievements
               <Plus size={16} weight="bold" aria-hidden style={{ flexShrink: 0, transition: "transform .35s ease", transform: aboutOpen ? "rotate(45deg)" : "rotate(0deg)", ...(isMobile ? { position: "absolute", right: 16, top: "50%", marginTop: -8 } : {}) }} />
@@ -110,7 +110,7 @@ function WorksPlayer({ works }: { works: Work[] }) {
             <div id="work-about" role="region" aria-hidden={!aboutOpen} style={{ display: "grid", gridTemplateRows: aboutOpen ? "1fr" : "0fr", transition: "grid-template-rows .35s ease" }}>
               <div style={{ overflow: "hidden", minHeight: 0 }}>
                 {hasRealDescription(work) && (
-                  <p style={{ fontFamily: "var(--font-body)", fontSize: 18, lineHeight: 1.7, color: "#5A5A5A", margin: 0, padding: "4px 16px 20px", textAlign: isMobile ? "center" : undefined }}>
+                  <p style={{ fontFamily: "var(--font-body)", fontSize: 18, lineHeight: 1.7, color: "#3A3A3A", margin: 0, padding: "4px 16px 20px", textAlign: isMobile ? "center" : undefined }}>
                     {work.description}
                   </p>
                 )}
@@ -119,7 +119,7 @@ function WorksPlayer({ works }: { works: Work[] }) {
                     {/* The toggle itself reads "Achievements", so this subheading only appears
                         when a description sits above the list. */}
                     {hasRealDescription(work) && (
-                      <div style={{ fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 600, letterSpacing: ".5px", textTransform: "uppercase", color: "#111111", marginBottom: 6, textAlign: isMobile ? "center" : undefined }}>
+                      <div style={{ fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase", color: "#111111", marginBottom: 6, textAlign: isMobile ? "center" : undefined }}>
                         Achievements
                       </div>
                     )}
@@ -170,7 +170,7 @@ function EnsembleCard({ w, isMobile }: { w: ScoreWork; isMobile: boolean }) {
           image, so a landscape page sits inside a portrait-shaped frame like the others. */}
       {/* Phones: 64% wide and centered, the same size as the cover on the work page itself, so a
           row with one card doesn't fill a whole screen (Cooper, 2026-12-07). */}
-      <div style={{ width: isMobile ? "64%" : undefined, margin: isMobile ? "0 auto" : undefined, aspectRatio: "1200 / 1553", display: "flex", alignItems: "center", justifyContent: "center", border: `1px solid ${lifted ? "#BDBCB6" : "#DCDBD7"}`, boxSizing: "border-box", transition: "transform .2s ease, box-shadow .2s ease, border-color .2s ease", transform: lifted ? "translateY(-4px)" : "none", boxShadow: lifted ? "0 10px 24px rgba(0,0,0,0.10)" : "0 0 0 rgba(0,0,0,0)" }}>
+      <div style={{ width: isMobile ? "64%" : undefined, margin: isMobile ? "0 auto" : undefined, aspectRatio: "1200 / 1553", display: "flex", alignItems: "center", justifyContent: "center", border: `1px solid ${lifted ? "#BCBCBC" : "#DBDBDB"}`, boxSizing: "border-box", transition: "transform .2s ease, box-shadow .2s ease, border-color .2s ease", transform: lifted ? "translateY(-4px)" : "none", boxShadow: lifted ? "0 10px 24px rgba(0,0,0,0.10)" : "0 0 0 rgba(0,0,0,0)" }}>
         <Image
           src={w.image}
           alt={`${w.title} title page`}
@@ -186,7 +186,7 @@ function EnsembleCard({ w, isMobile }: { w: ScoreWork; isMobile: boolean }) {
         <div style={{ fontFamily: "var(--font-body)", fontSize: 18, color: "#5A5A5A", marginTop: 4 }}>
           {[w.duration, w.grade, w.year].map((part, i) => (
             <span key={i}>
-              {i > 0 && <span style={{ color: "#B6B5AD", margin: "0 10px" }}>|</span>}
+              {i > 0 && <span style={{ color: "#B5B5B5", margin: "0 8px" }}>|</span>}
               {part}
             </span>
           ))}
@@ -195,7 +195,7 @@ function EnsembleCard({ w, isMobile }: { w: ScoreWork; isMobile: boolean }) {
             drops 0.175em (2.8px at 16px): flex centering puts it at the middle of Piazzolla's tall line
             box, which sits above the middle of the lowercase letters (measured in the browser). */}
         {isMobile && (
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 12, fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 600, color: "#1254D9" }}>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, marginTop: 12, fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 600, color: "#1254D9" }}>
             {w.audio ? "View score & audio" : "View score"} <ArrowRight size={16} weight="bold" aria-hidden style={{ position: "relative", top: "0.175em" }} />
           </div>
         )}
@@ -208,14 +208,17 @@ function EnsembleCard({ w, isMobile }: { w: ScoreWork; isMobile: boolean }) {
 // Fades up when its row opens, the same shared <FadeUp> as the Marching Band carousel (it waits for
 // the title-page images, so the cards never fade in empty). Before 2026-12-14 the grid just popped in.
 function EnsembleGrid({ works, isMobile }: { works: ScoreWork[]; isMobile: boolean }) {
+  // Three or more cards spread edge to edge; fewer are centered as a group, so a row with one
+  // card (only Joy to the World, 2026-12-19) doesn’t leave it stranded at the left edge.
+  const few = works.length < 3;
   return (
     <FadeUp delay={0}>
     <div style={{
       display: "grid",
       // Desktop: three fixed-ish columns spread edge to edge of the row (first at the left
       // edge, last at the right edge, middle centered). Columns shrink on narrower screens.
-      gridTemplateColumns: isMobile ? "1fr" : "repeat(3, minmax(0, 340px))",
-      justifyContent: isMobile ? undefined : "space-between",
+      gridTemplateColumns: isMobile ? "1fr" : `repeat(${few ? works.length : 3}, minmax(0, 340px))`,
+      justifyContent: isMobile ? undefined : few ? "center" : "space-between",
       gap: isMobile ? 32 : 40,
       maxWidth: isMobile ? 420 : undefined,
       margin: isMobile ? "0 auto" : 0,
@@ -238,14 +241,14 @@ function CategoryRow({ id, label, open, onToggle, isMobile, mobileFontSize, chil
   id: string; label: string; open: boolean; onToggle: () => void; isMobile: boolean; mobileFontSize?: string; children: React.ReactNode;
 }) {
   return (
-    <div style={{ borderBottom: "1px solid #DCDBD7" }}>
+    <div style={{ borderBottom: "1px solid #DBDBDB" }}>
       <h2 style={{ margin: 0 }}>
         <button
           type="button"
           onClick={onToggle}
           aria-expanded={open}
           aria-controls={id}
-          style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, background: "transparent", border: "none", padding: isMobile ? "22px 0" : "28px 0", cursor: "pointer", fontFamily: "var(--font-display)", fontWeight: 400, fontSize: isMobile ? (mobileFontSize ?? "clamp(22px,6vw,32px)") : "clamp(26px,3vw,40px)", lineHeight: 1, letterSpacing: "0", textTransform: "uppercase", color: "#111111", textAlign: "left" }}
+          style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, background: "transparent", border: "none", padding: isMobile ? "24px 0" : "28px 0", cursor: "pointer", fontFamily: "var(--font-display)", fontWeight: 400, fontSize: isMobile ? (mobileFontSize ?? "clamp(22px,6vw,32px)") : "clamp(26px,3vw,40px)", lineHeight: 1, letterSpacing: "0", textTransform: "uppercase", color: "#111111", textAlign: "left" }}
         >
           {label}
           <Plus size={isMobile ? 24 : 32} weight="bold" aria-hidden style={{ flexShrink: 0, transition: "transform .35s ease", transform: open ? "rotate(45deg)" : "rotate(0deg)" }} />
@@ -302,7 +305,7 @@ export default function PortfolioSection({ initialOpen }: { initialOpen?: string
   };
 
   return (
-    <section id="portfolio" style={{ background: "#ffffff", paddingTop: "98px", boxSizing: "border-box", minHeight: "calc(100svh - var(--footer-h, 0px) + 2px)", position: "relative", overflow: "hidden" }}>
+    <section id="portfolio" style={{ background: "#ffffff", paddingTop: "96px", boxSizing: "border-box", minHeight: "calc(100svh - var(--footer-h, 0px) + 2px)", position: "relative", overflow: "hidden" }}>
       {!isMobile && <PageGridPattern blocks={PORTFOLIO_TILES} />}
       <div style={{
         position: "relative",
@@ -315,7 +318,7 @@ export default function PortfolioSection({ initialOpen }: { initialOpen?: string
       }}>
 
         {/* ── Header ── */}
-        <div style={{ display: "flex", justifyContent: "center", borderBottom: "1px solid #DCDBD7", paddingBottom: 22 }}>
+        <div style={{ display: "flex", justifyContent: "center", borderBottom: "1px solid #DBDBDB", paddingBottom: 24 }}>
           <FadeUp delay={150}>
             <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: isMobile ? "clamp(40px,10vw,60px)" : "clamp(44px,6.5vw,80px)", lineHeight: .92, letterSpacing: "0", textTransform: "uppercase", color: "#111111", margin: 0, textAlign: "center" }}>
               {/* Wordmark image, sized in em off the h1's own font-size so its cap height

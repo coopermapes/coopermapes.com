@@ -80,7 +80,7 @@ export function AudioPlayer({ track, padding = "14px 16px 12px" }: { track: Audi
       if (destroyed || !waveRef.current) return;
       const ws = WaveSurfer.create({
         container: waveRef.current,
-        waveColor: "#CFCEC9",
+        waveColor: "#CECECE",
         progressColor: "#0B3A9A",
         cursorWidth: 0,
         barWidth: 2,
@@ -131,7 +131,7 @@ export function AudioPlayer({ track, padding = "14px 16px 12px" }: { track: Audi
       boxSizing: "border-box",
       display: "flex",
       flexDirection: "column",
-      gap: 22,
+      gap: 24,
     }}>
       {/* Top row: circle button + track info + timestamp */}
       <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
@@ -150,16 +150,16 @@ export function AudioPlayer({ track, padding = "14px 16px 12px" }: { track: Audi
         </button>
         <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
           <div>
-            <div style={{ fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 600, letterSpacing: ".5px", textTransform: "uppercase", color: "#111111", lineHeight: 1.2 }}>
+            <div style={{ fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase", color: "#111111", lineHeight: 1.2 }}>
               {track.title}
             </div>
             {track.credit !== null && (
-              <div style={{ fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 500, color: "#5A5A5A", marginTop: 3, lineHeight: 1.2 }}>
+              <div style={{ fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 500, color: "#5A5A5A", marginTop: 4, lineHeight: 1.2 }}>
                 {track.credit ?? "Cooper Mapes"}
               </div>
             )}
           </div>
-          <div style={{ fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 500, color: "#5A5A5A", letterSpacing: ".5px", flexShrink: 0 }}>
+          <div style={{ fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 500, color: "#5A5A5A", letterSpacing: ".5px", fontVariantNumeric: "tabular-nums", flexShrink: 0 /* equal-width digits so the time doesn't shift as it counts */ }}>
             {Math.floor(elapsed / 60)}:{String(Math.floor(elapsed % 60)).padStart(2, "0")}/{track.length}
           </div>
         </div>

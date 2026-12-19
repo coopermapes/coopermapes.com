@@ -29,7 +29,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
   const w = getScoreWork(slug);
   if (!w) notFound();
   return (
-    <div style={{ paddingTop: 98 }}>
+    <div style={{ paddingTop: 96 }}>
       <WorkDetail slug={w.slug} />
     </div>
   );

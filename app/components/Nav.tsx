@@ -99,8 +99,14 @@ export default function Nav() {
     }
   };
 
-  // Close menu when route changes
-  useEffect(() => { setMenuOpen(false); }, [pathname]);
+  // Close the menu when the route changes (back/forward included). Done during render, the way
+  // React's docs recommend for resetting state when a value changes; it used to run in an effect,
+  // which closed the menu one render late (eslint react-hooks/set-state-in-effect; fixed 2026-12-19).
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
+    setMenuOpen(false);
+  }
 
   // Lock body scroll when menu is open
   useEffect(() => {
@@ -131,7 +137,7 @@ export default function Nav() {
   return (
     <>
       <nav
-        style={{ height: "98px", zIndex: 100, backgroundColor: "#FFFFFF", borderBottom: "1px solid #E4E3DE", visibility: ready ? "visible" : "hidden" }}
+        style={{ height: "96px", zIndex: 100, backgroundColor: "#FFFFFF", borderBottom: "1px solid #E3E3E3", visibility: ready ? "visible" : "hidden" }}
         className="fixed top-0 left-0 right-0 flex items-center"
       >
         <div

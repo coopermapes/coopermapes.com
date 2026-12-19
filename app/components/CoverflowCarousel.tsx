@@ -7,13 +7,16 @@ import { CaretLeft, CaretRight } from "@phosphor-icons/react";
 const useIsoLayoutEffect =
   typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
 
-function CaptionFade({ captionKey, children }: { captionKey: number; children: React.ReactNode }) {
+// Fades a caption in. The caller passes `key={selected}`, so each new slide mounts a fresh
+// CaptionFade that starts hidden and fades in on the next frame. It used to hide itself in an
+// effect when the key changed, which painted the new caption fully visible for a frame first
+// and made React render twice (eslint react-hooks/set-state-in-effect; fixed 2026-12-19).
+function CaptionFade({ children }: { children: React.ReactNode }) {
   const [visible, setVisible] = React.useState(false);
   React.useEffect(() => {
-    setVisible(false);
     const t = requestAnimationFrame(() => setVisible(true));
     return () => cancelAnimationFrame(t);
-  }, [captionKey]);
+  }, []);
   return (
     <div style={{
       opacity: visible ? 1 : 0,
@@ -296,7 +299,8 @@ export function CoverflowCarousel({
             overflow: "hidden",
             // Vertical padding keeps the drop shadows clear of the overflow clip.
             padding: "40px 0",
-            outline: "none",
+            // No outline override: the global :focus-visible ring shows when a keyboard user tabs
+            // here (mouse clicks don’t trigger it). It used to be outline: none (2026-12-19).
             perspective: `calc(var(--cf-card) * ${perspective})`,
             // Horizontal drag is ours; the page keeps vertical scrolling.
             touchAction: "pan-y",
@@ -317,7 +321,7 @@ export function CoverflowCarousel({
                 role={index !== selected ? "button" : "group"}
                 tabIndex={-1}
                 aria-roledescription="slide"
-                aria-label={`${index + 1} of ${count}`}
+                aria-label={`${slide.title ?? slide.alt}, ${index + 1} of ${count}`}
                 onClick={() => { if (index !== selected) goTo(index); }}
                 style={{
                   position: "absolute",
@@ -366,7 +370,7 @@ export function CoverflowCarousel({
               style={{
                 position: "absolute", top: "50%", left: 12, transform: "translateY(-50%)",
                 width: 48, height: 48, zIndex: 200,
-                border: `1px solid ${hoverArrow === "left" ? "#111111" : "#DCDBD7"}`,
+                border: `1px solid ${hoverArrow === "left" ? "#111111" : "#DBDBDB"}`,
                 background: "rgba(255,255,255,.9)",
                 cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
                 transition: "border-color .2s ease",
@@ -384,7 +388,7 @@ export function CoverflowCarousel({
               style={{
                 position: "absolute", top: "50%", right: 12, transform: "translateY(-50%)",
                 width: 48, height: 48, zIndex: 200,
-                border: `1px solid ${hoverArrow === "right" ? "#111111" : "#DCDBD7"}`,
+                border: `1px solid ${hoverArrow === "right" ? "#111111" : "#DBDBDB"}`,
                 background: "rgba(255,255,255,.9)",
                 cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
                 transition: "border-color .2s ease",
@@ -397,7 +401,7 @@ export function CoverflowCarousel({
       </div>
 
       {showCaption && active?.title && (
-        <CaptionFade captionKey={selected}>
+        <CaptionFade key={selected}>
           <div style={{
             marginTop: 20,
             display: "flex",
@@ -410,15 +414,15 @@ export function CoverflowCarousel({
               {active.title}
             </p>
             {active.subtitle && (
-              <p style={{ fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 500, letterSpacing: ".8px", textTransform: "uppercase", color: "#5A5A5A", marginTop: 6 }}>
+              <p style={{ fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 500, letterSpacing: "0.05em", textTransform: "uppercase", color: "#5A5A5A", marginTop: 6 }}>
                 {active.subtitle}
               </p>
             )}
             {active.meta && active.meta.length > 0 && (
               <dl style={{ marginTop: 20, width: "100%", maxWidth: 260 }}>
                 {active.meta.map(row => (
-                  <div key={row.label} style={{ display: "flex", justifyContent: "space-between", padding: "7px 0", borderBottom: "1px solid #E4E3DE" }}>
-                    <dt style={{ fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 500, letterSpacing: ".8px", textTransform: "uppercase", color: "#5A5A5A", margin: 0 }}>{row.label}</dt>
+                  <div key={row.label} style={{ display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: "1px solid #DBDBDB" }}>
+                    <dt style={{ fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 500, letterSpacing: "0.05em", textTransform: "uppercase", color: "#5A5A5A", margin: 0 }}>{row.label}</dt>
                     <dd style={{ fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 500, color: "#111111", margin: 0 }}>{row.value}</dd>
                   </div>
                 ))}

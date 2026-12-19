@@ -9,14 +9,14 @@ export default function NotFound() {
   return (
     <div
       style={{
-        paddingTop: "98px",
+        paddingTop: "96px",
         minHeight: "70vh",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
         textAlign: "center",
-        padding: "98px 24px 80px",
+        padding: "96px 24px 80px",
         background: "#FFFFFF",
       }}
     >
@@ -37,7 +37,7 @@ export default function NotFound() {
           fontFamily: "var(--font-body)",
           fontWeight: 500,
           fontSize: 18,
-          color: "#4A4A4A",
+          color: "#3A3A3A",
           marginTop: 20,
           maxWidth: 420,
         }}
@@ -52,7 +52,7 @@ export default function NotFound() {
           fontWeight: 600,
           fontSize: 16,
           textTransform: "uppercase",
-          letterSpacing: "1px",
+          letterSpacing: "0.05em",
           color: "#FFFFFF",
           background: "#111111",
           padding: "16px 32px",

@@ -31,9 +31,11 @@ function HeroButton({ href, variant, isMobile, children }: {
       onTouchEnd={() => setPressed(false)}
       onTouchCancel={() => setPressed(false)}
       style={{
-        fontFamily: "var(--font-body)", fontSize: 18, fontWeight: 600, letterSpacing: ".8px", textTransform: "uppercase",
+        fontFamily: "var(--font-body)", fontSize: 18, fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase",
         display: "inline-flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box",
-        cursor: "pointer", lineHeight: 1, padding: "15px 21px", borderRadius: 0, textDecoration: "none", whiteSpace: "nowrap",
+        // Fixed 52px height (border included, via border-box) keeps the button on the 4px grid;
+        // padding alone can't, because the 1.5px border adds 3px (unslop audit, 2026-12-19).
+        cursor: "pointer", lineHeight: 1, height: 52, padding: "0 20px", borderRadius: 0, textDecoration: "none", whiteSpace: "nowrap",
         color: filled ? "#ffffff" : BLUE,
         background: filled ? (solid && hovered ? BLUE_HOVER : BLUE) : "#ffffff",
         border: `1.5px solid ${solid && hovered ? BLUE_HOVER : BLUE}`,
@@ -54,9 +56,10 @@ export default function HomeSection() {
   // already worked this way, desktop used to be a full screen tall with the footer below it).
   // The footer's height depends on text wrapping, so the footer measures itself and publishes it
   // as --footer-h (Footer.tsx). The nav is fixed over the page, so the hero starts at the top
-  // behind it and pads 98px down to center its content in the visible space between nav and footer.
-  // Mobile type scale is 16 / 18 / 20 — eyebrow is tertiary (16). Desktop stays fluid.
-  const eyebrowSize = isMobile ? 16 : "clamp(16px,1.45vw,22px)";
+  // behind it and pads 96px down to center its content in the visible space between nav and footer.
+  // Eyebrow sits on the body scale: 16 on phones, 20 on desktop. It used to be a fluid
+  // clamp(16px,1.45vw,22px), which landed between scale steps (18.6px at 1280 wide) — unslop audit 2026-12-19.
+  const eyebrowSize = isMobile ? 16 : 20;
 
   return (
     <section id="home">
@@ -72,7 +75,7 @@ export default function HomeSection() {
         // hero is 2px taller to land the footer's bottom edge exactly on the screen's bottom edge.
         minHeight: "calc(100svh - var(--footer-h, 0px) + 2px)",
         background: "#ffffff",
-        paddingTop: 98,
+        paddingTop: 96,
       }}>
         <GridPattern interactive />
 
@@ -87,8 +90,11 @@ export default function HomeSection() {
           position: "relative",
           zIndex: 1,
         }}>
+          {/* Entrance stagger: name 100ms, roles 250/300/350, availability 400, buttons 450, so the
+              buttons are fully in by ~1.05s. It used to run 150 → 1150 (buttons in at ~1.75s,
+              last thing on screen) — shortened after the unslop audit, 2026-12-19. */}
           {/* H1 */}
-          <FadeUp delay={150}>
+          <FadeUp delay={100}>
             <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: isMobile ? "min(clamp(27px,8.64vw,54px), calc((100vw - 2 * clamp(20px,5vw,40px)) / 10.781))" : "min(clamp(43.2px,8.64vw,115.2px), calc((100vw - 2 * clamp(24px,5vw,64px)) / 10.781))", lineHeight: ".84", letterSpacing: "0", textTransform: "uppercase", color: "#111111", margin: 0 }}>
               {/* Wordmark image, sized in em off the h1's own font-size (same method as the
                   page-title logos). The small letters' caps are 607px of the 861px-tall image
@@ -111,35 +117,35 @@ export default function HomeSection() {
           </FadeUp>
 
           {/* Eyebrow */}
-          <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 22 }}>
-            <FadeUp delay={550} style={{ display: "inline-block" }}>
-              <span style={{ fontFamily: "var(--font-body)", fontSize: eyebrowSize, fontWeight: 500, letterSpacing: ".5px", textTransform: "uppercase", color: "#1254D9" }}>Arranger</span>
+          <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 20 }}>
+            <FadeUp delay={250} style={{ display: "inline-block" }}>
+              <span style={{ fontFamily: "var(--font-body)", fontSize: eyebrowSize, fontWeight: 500, letterSpacing: "0.05em", textTransform: "uppercase", color: "#111111" }}>Arranger</span>
             </FadeUp>
-            <FadeUp delay={550} style={{ display: "inline-block" }}>
-              <span style={{ fontFamily: "var(--font-body)", fontSize: eyebrowSize, fontWeight: 500, color: "#1254D9", opacity: 0.5 }}> · </span>
+            <FadeUp delay={250} style={{ display: "inline-block" }}>
+              <span style={{ fontFamily: "var(--font-body)", fontSize: eyebrowSize, fontWeight: 500, color: "#111111", opacity: 0.5 }}> · </span>
             </FadeUp>
-            <FadeUp delay={700} style={{ display: "inline-block" }}>
-              <span style={{ fontFamily: "var(--font-body)", fontSize: eyebrowSize, fontWeight: 500, letterSpacing: ".5px", textTransform: "uppercase", color: "#1254D9" }}>Composer</span>
+            <FadeUp delay={300} style={{ display: "inline-block" }}>
+              <span style={{ fontFamily: "var(--font-body)", fontSize: eyebrowSize, fontWeight: 500, letterSpacing: "0.05em", textTransform: "uppercase", color: "#111111" }}>Composer</span>
             </FadeUp>
-            <FadeUp delay={700} style={{ display: "inline-block" }}>
-              <span style={{ fontFamily: "var(--font-body)", fontSize: eyebrowSize, fontWeight: 500, color: "#1254D9", opacity: 0.5 }}> · </span>
+            <FadeUp delay={300} style={{ display: "inline-block" }}>
+              <span style={{ fontFamily: "var(--font-body)", fontSize: eyebrowSize, fontWeight: 500, color: "#111111", opacity: 0.5 }}> · </span>
             </FadeUp>
-            <FadeUp delay={850} style={{ display: "inline-block" }}>
-              <span style={{ fontFamily: "var(--font-body)", fontSize: eyebrowSize, fontWeight: 500, letterSpacing: ".5px", textTransform: "uppercase", color: "#1254D9" }}>Educator</span>
+            <FadeUp delay={350} style={{ display: "inline-block" }}>
+              <span style={{ fontFamily: "var(--font-body)", fontSize: eyebrowSize, fontWeight: 500, letterSpacing: "0.05em", textTransform: "uppercase", color: "#111111" }}>Educator</span>
             </FadeUp>
           </div>
 
           {/* Availability (Cooper, 2026-12-15). Plain text: the Get In Touch button does the linking. */}
-          <FadeUp delay={1000} style={{ marginTop: isMobile ? 18 : 20 }}>
+          <FadeUp delay={400} style={{ marginTop: 20 }}>
             <p style={{ fontFamily: "var(--font-body)", fontSize: isMobile ? 18 : 20, fontWeight: 400, lineHeight: 1.5, color: "#5A5A5A", margin: 0, textWrap: "balance" as React.CSSProperties["textWrap"] }}>
-              Now accepting clients and arrangement commissions for the fall 2027 marching season.
+              Now accepting arrangement commissions for the fall 2027 marching season.
             </p>
           </FadeUp>
 
           {/* CTAs. Desktop: side by side, equal widths (inline-grid with two 1fr columns sizes both
               to the wider label). Phones: stacked, Get In Touch on top, both as wide as the longer
               label (one 1fr column), not full width: full-width bars looked oversized (Cooper, 2026-12-15). */}
-          <FadeUp delay={1150} style={{ marginTop: isMobile ? 28 : 32 }}>
+          <FadeUp delay={450} style={{ marginTop: isMobile ? 28 : 32 }}>
             <div style={isMobile
               ? { display: "inline-grid", gridTemplateColumns: "1fr", gap: 12 }
               : { display: "inline-grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>

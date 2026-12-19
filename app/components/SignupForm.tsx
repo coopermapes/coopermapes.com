@@ -44,14 +44,12 @@ export function SignupForm({ isMobile, id = "signup" }: { isMobile: boolean; id?
   const text: React.CSSProperties = { fontFamily: "var(--font-body)", fontSize: 16, lineHeight: 1.7, color: "#5A5A5A", margin: 0 };
 
   return (
-    <div style={{ marginTop: 32, paddingTop: 24, borderTop: "1px solid #E2E1DC" }}>
+    <div style={{ marginTop: 32, paddingTop: 24, borderTop: "1px solid #DBDBDB" }}>
       <label htmlFor={`${id}-email`} style={{ display: "block", fontFamily: "var(--font-body)", fontSize: 18, fontWeight: 600, color: "#111111" }}>
         Be the first to hear my new works
       </label>
-      <p style={{ ...text, marginTop: 4 }}>Sign up for my email list to be notified about my latest releases.</p>
-
       {status === "done" ? (
-        <p role="status" style={{ ...text, marginTop: 12, color: "#111111" /* regular weight: two-three lines of bold read heavy (Cooper, 2026-12-07) */ }}>You&rsquo;ve been added to my new works email list.<span style={{ display: "block" }}>Thank you for supporting my content!</span></p>
+        <p role="status" style={{ ...text, marginTop: 12, color: "#111111" /* regular weight: two-three lines of bold read heavy (Cooper, 2026-12-07) */ }}>You&rsquo;re on the list. I&rsquo;ll email you when a new piece is out.</p>
       ) : (
         <form
           onSubmit={submit}
@@ -67,7 +65,7 @@ export function SignupForm({ isMobile, id = "signup" }: { isMobile: boolean; id?
             placeholder="Email address"
             value={email}
             onChange={(e) => { setEmail(e.target.value); if (status === "error") setStatus("idle"); }}
-            style={{ flex: 1, minWidth: 0, fontFamily: "var(--font-body)", fontSize: 18, color: "#111111", background: "#FFFFFF", border: "1px solid #DCDBD7", borderRight: "none", padding: "12px 14px" }}
+            style={{ flex: 1, minWidth: 0, fontFamily: "var(--font-body)", fontSize: 18, color: "#111111", background: "#FFFFFF", border: "1px solid #DBDBDB", borderRight: "none", height: 48, boxSizing: "border-box", padding: "0 16px" }}
           />
           <button
             type="submit"
@@ -75,11 +73,14 @@ export function SignupForm({ isMobile, id = "signup" }: { isMobile: boolean; id?
             onMouseEnter={isMobile ? undefined : () => setHovered(true)}
             onMouseLeave={isMobile ? undefined : () => setHovered(false)}
             style={{
-              fontFamily: "var(--font-body)", fontSize: 18, fontWeight: 600, letterSpacing: isMobile ? 0 : ".6px",
+              fontFamily: "var(--font-body)", fontSize: 18, fontWeight: 600, letterSpacing: "0.05em",
               textTransform: "uppercase", whiteSpace: "nowrap", // uppercase like the Purchase buttons
-              padding: isMobile ? "12px 16px" : "12px 20px", cursor: status === "sending" ? "default" : "pointer",
-              color: hovered ? "#FFFFFF" : "#1254D9", background: hovered ? "#1254D9" : "transparent",
-              border: "1.5px solid #1254D9", transition: "background-color .2s ease, color .2s ease",
+              height: 48, boxSizing: "border-box", // same 48px as the email box, on the 4px grid
+              padding: isMobile ? "0 16px" : "0 20px", cursor: status === "sending" ? "default" : "pointer",
+              // Black outline, fills black on hover (Cooper, 2026-12-19): blue on the work page means
+              // "buy", and a blue Sign Up read as a third purchase option under the two Purchase buttons.
+              color: hovered ? "#FFFFFF" : "#111111", background: hovered ? "#111111" : "transparent",
+              border: "1.5px solid #111111", transition: "background-color .2s ease, color .2s ease",
             }}
           >
             {status === "sending" ? "Signing up…" : "Sign up"}

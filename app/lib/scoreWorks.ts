@@ -2,12 +2,30 @@
 // One entry per piece. Feeds the Ensemble/Chamber/Solo grid on /portfolio AND the
 // work pages at /<slug>. Store decisions behind this file: status.md, 2026-11-29.
 //
-// To put a piece on sale:  1) upload its ZIP to Payhip,  2) paste the product code
-// (the part after payhip.com/b/) into `payhipId`,  3) set `price`.
-// A piece with no `payhipId` shows "Inquire about this work" instead of a price.
+// ── Adding a new piece (Joy to the World is the model page, cleaned up 2026-12-19) ──
+// Everything on the work page, the /portfolio grid card, the sitemap and the any-capitalization
+// URL comes from one entry below; no other file needs editing.
 //
-// Optional content (programNote, instrumentation, premiere, perusal) is simply left
-// off the page when missing — never add "TBA" placeholders.
+//  1. Title page: export the cover, resize to 1200px wide (keep its shape; landscape is fine),
+//     save as public/portfolio/images/<name>.jpg, and set `image`, `width`, `height` to match.
+//  2. Required fields: slug (lowercase letters/digits only, e.g. "silentnight"), category,
+//     title, ensemble, duration (prime style, e.g. 3'), grade ("Grade 3.5"), year, includesParts.
+//  3. Long titles: if any word is wider than ~9em of Alfa Slab One, set `titleLines` and
+//     `titleFitEm` (see the Improvisation entry) or the heading overflows its column.
+//  4. Recording (optional): MP3 into public/portfolio/audio/, set `audio` ({ src, length "m:ss" }),
+//     then run `python scripts/make-peaks.py` from site/.
+//  5. Perusal score (optional): from site/ run
+//        python scripts/make-perusal.py "<score.pdf>" <slug> <pages>
+//     and paste the `perusal: [...]` block it prints.
+//  6. Instrumentation (optional): one string per instrument family, e.g. "Trumpet 1/2, Mellophone".
+//  7. Program note (optional, one string per paragraph) and premiere (optional, one line).
+//  8. To sell it: upload the ZIP to Payhip, paste the product code (the part after payhip.com/b/)
+//     into `payhipId`, set `price` (whole dollars). Optional cheaper edition: `scoreOnly`.
+//     No `payhipId` = the page shows "Inquire About This Work" instead of a price.
+//  9. Check it in `npm run dev` at localhost:3000/<slug>, desktop and phone width, then push.
+//
+// Optional content (programNote, instrumentation, premiere, perusal, audio) is simply left
+// off the page when missing. Never add "TBA" placeholders.
 
 export type ScoreWork = {
   // URL: coopermapes.com/<slug>. Lowercase letters and digits only, no hyphens, so it can be read
@@ -34,7 +52,9 @@ export type ScoreWork = {
   height: number;
   price?: number;            // whole US dollars
   payhipId?: string;         // Payhip product code
-  productLabel: string;      // what the buyer gets; decides the button text ("Score" vs "Score & Parts")
+  // true = the main edition includes parts: the button reads "Purchase Score & Parts", else "Purchase Score".
+  // (Replaced productLabel 2026-12-19, whose text was searched for the word "parts".)
+  includesParts: boolean;
   // Optional cheaper second edition (separate Payhip product), shown as a second, outlined button.
   scoreOnly?: { payhipId?: string; price: number };
   programNote?: string[];    // one string per paragraph
@@ -62,7 +82,7 @@ export const SCORE_WORKS: ScoreWork[] = [
     width: 1200,
     height: 1553,
     price: 40,
-    productLabel: "PDF score and parts (digital download)",
+    includesParts: true,      // PDF score and parts (digital download)
     instrumentation: ["Soprano Saxophone", "Alto Saxophone", "Tenor Saxophone", "Baritone Saxophone"],
   },
   {
@@ -80,7 +100,7 @@ export const SCORE_WORKS: ScoreWork[] = [
     width: 1600,
     height: 1235,
     price: 20,
-    productLabel: "PDF score (digital download)",
+    includesParts: false,      // PDF score (digital download)
     // Three randomly drawn music pages (7-9 of the 11-page book: Dots and Dashes,
     // Holiday Special, Woodpecker), from Downloads/Improv Master Project (1).pdf.
     perusal: [
@@ -102,7 +122,7 @@ export const SCORE_WORKS: ScoreWork[] = [
     width: 1200,
     height: 1553,
     price: 60,
-    productLabel: "PDF full score and parts (digital download)",
+    includesParts: true,      // PDF full score and parts (digital download)
     premiere: "Hernando High School Symphonic Band, April 2026",
   },
   {
@@ -119,7 +139,7 @@ export const SCORE_WORKS: ScoreWork[] = [
     height: 1553,
     price: 10,
     payhipId: "M1VSQ",
-    productLabel: "PDF score (digital download)",
+    includesParts: false,      // PDF score (digital download)
     perusal: [{ src: "/works/of-songbirds-and-squalls/perusal-1-e36089cd.jpg", width: 1350, height: 1800 }],
   },
 
@@ -138,7 +158,7 @@ export const SCORE_WORKS: ScoreWork[] = [
     height: 1553,
     price: 30,
     payhipId: "ZYheD",         // "Score & Parts" ($30; was $40 until 2026-12-07)
-    productLabel: "PDF score and parts (digital download)",
+    includesParts: true,      // PDF score and parts (digital download)
     scoreOnly: { payhipId: "3b6rh", price: 5 }, // "Score Only" ($5)
     // Page 1 only (Cooper's choice, 2026-12-03), from "SCORE - Joy to the World.pdf".
     perusal: [{ src: "/works/joy-to-the-world/perusal-1-8411255c.jpg", width: 1650, height: 1275 }],

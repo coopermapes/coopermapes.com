@@ -58,7 +58,7 @@ function LogoDetails({ label, lines, breakComposition }: { label: string; lines:
         fontFamily: "var(--font-body)",
         fontSize: 16,
         fontWeight: 600,
-        letterSpacing: "1px",
+        letterSpacing: "0.05em",
         textTransform: "uppercase",
         whiteSpace: "pre-line",
         color: "#1254D9",
@@ -69,7 +69,7 @@ function LogoDetails({ label, lines, breakComposition }: { label: string; lines:
       {lines.map((l, i) => (
         <div key={i} style={{ fontFamily: "var(--font-body)", fontSize: 16, lineHeight: 1.5, color: "#111111", marginBottom: i === lines.length - 1 ? 0 : 6 }}>
           <div style={{ whiteSpace: "pre-line" }}>{breakComposition ? l.text.replace(" Composition", "\nComposition") : l.text}</div>
-          <div style={{ color: "#6A6A6A" }}>{l.year}</div>
+          <div style={{ color: "#5A5A5A" }}>{l.year}</div>
         </div>
       ))}
     </>
@@ -166,9 +166,9 @@ export default function AboutSection() {
     setActiveLogo(prev => prev === src ? null : src);
   };
   return (
-    // Starts at the top of the window, behind the nav, with the nav's 98px as top padding (same as
+    // Starts at the top of the window, behind the nav, with the nav's 96px as top padding (same as
     // Home and Portfolio), so the background grid lines up with every other page.
-    <div style={{ position: "relative", overflow: "hidden", paddingTop: 98, boxSizing: "border-box", minHeight: "100vh", background: "#FFFFFF" }}>
+    <div style={{ position: "relative", overflow: "hidden", paddingTop: 96, boxSizing: "border-box", minHeight: "100vh", background: "#FFFFFF" }}>
       {!isMobile && <AboutGridPattern />}
 
       <div style={{
@@ -178,7 +178,7 @@ export default function AboutSection() {
         flexWrap: "wrap",
         flexDirection: isMobile ? "column" : "row",
         alignItems: "stretch",
-        minHeight: "calc(100vh - 98px)",
+        minHeight: "calc(100vh - 96px)",
       }}>
 
         {/* Left — Photo */}
@@ -300,7 +300,7 @@ export default function AboutSection() {
             <div style={{
               marginTop: 40,
               paddingTop: 32,
-              borderTop: "1px solid #E4E3DE",
+              borderTop: "1px solid #E3E3E3",
               display: "flex",
               // Desktop: the row is only as wide as the logos, so they keep their fixed gap (not spread
               // across the wider bio column) and the divider line ends at the right edge of the HB logo.

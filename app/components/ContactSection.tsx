@@ -14,7 +14,7 @@ const inputStyle: React.CSSProperties = {
   fontSize: 18,
   color: "#111111",
   background: "#FFFFFF",
-  border: "1px solid #DCDBD7",
+  border: "1px solid #DBDBDB",
   padding: "12px 14px",
   width: "100%",
 };
@@ -105,9 +105,9 @@ export default function ContactSection({ initialTopic, initialWork }: { initialT
   }
 
   return (
-    // Starts at the top of the window, behind the nav, with the nav's 98px as top padding (same as
+    // Starts at the top of the window, behind the nav, with the nav's 96px as top padding (same as
     // Home and Portfolio), so the background grid lines up with every other page.
-    <section style={{ position: "relative", overflow: "hidden", background: "#FFFFFF", paddingTop: 98, boxSizing: "border-box", minHeight: "100vh" }}>
+    <section style={{ position: "relative", overflow: "hidden", background: "#FFFFFF", paddingTop: 96, boxSizing: "border-box", minHeight: "100vh" }}>
       {!isMobile && <GridPattern interactive={false} />}
 
       <div style={{
@@ -146,7 +146,7 @@ export default function ContactSection({ initialTopic, initialWork }: { initialT
 
         <FadeUp delay={350}>
         {submitted ? (
-          <div style={{ marginTop: 40, border: "1px solid #DCDBD7", background: "#FFFFFF", padding: "40px 32px", textAlign: "center" }}>
+          <div style={{ marginTop: 40, border: "1px solid #DBDBDB", background: "#FFFFFF", padding: "40px 32px", textAlign: "center" }}>
             <div style={{ width: 48, height: 48, margin: "0 auto 16px", display: "grid", placeItems: "center", background: "#1254D9", color: "#FFFFFF" }}>
               <Envelope size={22} weight="regular" />
             </div>
@@ -158,7 +158,7 @@ export default function ContactSection({ initialTopic, initialWork }: { initialT
             </p>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} style={{ marginTop: 40, display: "flex", flexDirection: "column", gap: 20, border: "1px solid #DCDBD7", background: "#FFFFFF", padding: isMobile ? 24 : 32 }}>
+          <form onSubmit={handleSubmit} style={{ marginTop: 40, display: "flex", flexDirection: "column", gap: 20, border: "1px solid #DBDBDB", background: "#FFFFFF", padding: isMobile ? 24 : 32 }}>
             <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 20 }}>
               <Field label="First Name" id="contact-first-name" value={firstName} onChange={setFirstName} />
               <Field label="Last Name" id="contact-last-name" value={lastName} onChange={setLastName} />
@@ -199,7 +199,7 @@ export default function ContactSection({ initialTopic, initialWork }: { initialT
               onMouseLeave={isMobile ? undefined : () => setBtnHover(false)}
               style={{
                 display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-                fontFamily: "var(--font-body)", fontSize: isMobile ? 18 : 16, fontWeight: 600, letterSpacing: ".6px", textTransform: "uppercase",
+                fontFamily: "var(--font-body)", fontSize: isMobile ? 18 : 16, fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase",
                 color: "#FFFFFF",
                 background: !isValid || submitting ? "#1254D9" : btnHover ? "#0E45B5" : "#1254D9",
                 border: "1.5px solid #1254D9",

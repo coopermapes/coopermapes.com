@@ -22,7 +22,7 @@ Two typefaces only. No substitutions. (Changed 2026-11-14 from Anton + Inter.)
 - **Role:** Body copy, nav links, labels/eyebrows, form fields, buttons, captions, badges, footer
 - **Weights:** 400 (regular), 500 (medium), 600 (semibold)
 - **Case:** Sentence case for body; UPPERCASE for small UI labels
-- **Tracking:** Normal for body; `letter-spacing: 1px` – `1.6px` on uppercase labels
+- **Tracking:** Normal for body; **`letter-spacing: 0.05em`** on every uppercase Piazzolla label, site-wide (Cooper, 2026-12-19). It is in em so it scales with the size: 1px at 20px, 0.9px at 18, 0.8px at 16. One exception: the Payhip purchase button on phones uses 0 so "PURCHASE SCORE & PARTS - $30" fits on one line at 375px (`WorkDetail.tsx`). Alfa Slab One stays at 0.
 
 ### Body Size Scale (four sizes only)
 Min 14, max 24, even numbers only, max four sizes. Currently:
@@ -30,9 +30,9 @@ Min 14, max 24, even numbers only, max four sizes. Currently:
 | Tier | Size | Used for |
 |---|---|---|
 | Subheader | `22px` | Page intros (Projects, Contact) |
-| Default | `20px` | Main paragraphs (About bio), nav links |
+| Default | `20px` | Main paragraphs (About bio), nav links, Home roles line (eyebrow) |
 | Secondary | `18px` | Project descriptions, form labels and inputs, not-found body, Home CTA |
-| Tertiary | `16px` | Buttons, tag pills, captions, meta, audio player, footer, eyebrows (fluid `clamp(16px, 1.45vw, 22px)`) |
+| Tertiary | `16px` | Buttons, tag pills, captions, meta, audio player, footer |
 
 Don't introduce sizes outside this scale. Fluid `clamp()` is only for display text and the Home eyebrow.
 
@@ -56,13 +56,13 @@ Display text (Alfa Slab One) keeps its fluid sizes on mobile and is outside the 
 | Page h1 (Projects, Portfolio, About, Contact) | Logo image | em-sized off the h1 font-size, `clamp(44px, 6.5vw, 80px)` | — | — |
 | Hero h1 (Home wordmark) | Logo image | `clamp(43.2px, 8.64vw, 115.2px)` | — | — |
 | Carousel titles | Alfa Slab One | `clamp(22px, 2.8vw, 32px)` | 400 | `#111111` |
-| Eyebrow / section label | Piazzolla | `clamp(16px, 1.45vw, 22px)` | 500 | `#1254D9` |
-| Body copy | Piazzolla | `20px` (About), `18px` (descriptions) | 400 | `#5A5A5A` or `#3A3A3A` |
+| Eyebrow / section label | Piazzolla | `20px` (mobile `16px`) | 500 | `#111111` (Home roles line; was blue until 2026-12-19) |
+| Body copy | Piazzolla | `20px` (About), `18px` (descriptions) | 400 | `#3A3A3A` (reading grey, see §2 Text) |
 | Nav links | Piazzolla | `20px`, `44px` gap | 500 | `#111111` |
 | Buttons | Piazzolla | `16px` (Home CTA `18px`) | 600 | `#FFFFFF` |
 | Form labels (Contact) | Piazzolla | `18px` | 600 | `#111111` |
 | Form inputs | Piazzolla | `18px` | 400 | `#111111` |
-| Meta / captions | Piazzolla | `16px` | 500 | `#5A5A5A` (`#9A9A95` is only 2.83:1 on white — fails AA, don't use for text) |
+| Meta / captions | Piazzolla | `16px` | 500 | `#5A5A5A` (`#9A9A9A` is only 2.83:1 on white — fails AA, don't use for text) |
 | Carousel meta labels / values | Piazzolla | `16px` | 500 | `#5A5A5A` / `#111111` |
 | Audio player title / name / time | Piazzolla | `16px` | 600 / 500 / 500 | `#111111` / `#5A5A5A` / `#5A5A5A` |
 
@@ -70,45 +70,52 @@ Display text (Alfa Slab One) keeps its fluid sizes on mobile and is outside the 
 
 ## 2. Color Palette
 
+**All greys are neutral (R = G = B).** Decided 2026-12-19 (unslop audit): the old warm-tinted border/divider greys were each replaced with the neutral grey of the same luminance, so contrast is unchanged. Don't add tinted greys back.
+
 ### Core
 | Token | Hex | Usage |
 |---|---|---|
 | Primary text | `#111111` | Default body text, headings |
 | Background white | `#FFFFFF` | Main page background, card surfaces |
 | Background gray | `#EAEAEA` | Alternating section backgrounds, page canvas |
-| Background dark | `#020201` | Not currently used as a full-section background (Portfolio is now white, Home's dark before/after panel was removed) — kept as a token for any future dark section |
-| Subtle surface | `#FAFAF8` | Table rows, info cards |
-| Sidebar surface | `#F7F6F4` | Wizard sidebar, form sidebars |
+| Background dark | `#020202` | Not currently used as a full-section background (Portfolio is now white, Home's dark before/after panel was removed) — kept as a token for any future dark section |
+| Subtle surface | `#FAFAFA` | Table rows, info cards |
+| Sidebar surface | `#F6F6F6` | Wizard sidebar, form sidebars |
 
 ### Accent
 | Token | Hex | Usage |
 |---|---|---|
-| Accent blue | `#1254D9` | CTAs, eyebrow labels, bullet squares, progress indicators, links on hover |
+| Accent blue | `#1254D9` | CTAs, bullet squares, progress indicators, links on hover |
 | Accent blue hover | `#0E45B5` | Button hover state |
-| Accent blue (dark bg) | `#5B7BD6` | Labels and accents on `#020201` backgrounds |
+| Accent blue (dark bg) | `#5B7BD6` | Labels and accents on `#020202` backgrounds |
 
 ### Text / Muted
+**Two text greys only** (Cooper, 2026-12-19). Ask: is it a paragraph people read, or a short supporting line? `#4A4A4A` and `#6A6A6A` were folded in and must not come back.
+
+| Hex | Role | Usage |
+|---|---|---|
+| `#111111` | Primary | Headings, labels, buttons, form text |
+| `#3A3A3A` | Reading | Paragraphs people read: About bio, work-page description and program notes, Projects descriptions, Portfolio work description, 404 message, tag pills |
+| `#5A5A5A` | Supporting | Short secondary lines: page intros, captions, meta, audio player name/time, Achievements list, Home availability line, footer text and links, "(required)" |
+
+Not for text (they fail AA on white):
+
 | Hex | Usage |
 |---|---|
-| `#3A3A3A` | Body copy on white, stronger than default muted |
-| `#4A4A4A` | Service body copy |
-| `#5A5A5A` | Standard body muted |
-| `#6A6A6A` | Secondary form text, subtitles |
-| `#9A9A95` | Meta labels, table secondary, stat label |
-| `#A0A09B` | Dimmed eyebrow (e.g. copyright) |
-| `#B6B5AD` | Display numerals on gray background |
-| `#D5D4CE` | Display numerals on white background |
+| `#9A9A9A` | `\|` separators (e.g. perusal header) |
+| `#B5B5B5` | Footer `\|` separators; display numerals on gray background |
+| `#D4D4D4` | Display numerals on white background |
 
 ### Borders / Dividers
 | Hex | Context |
 |---|---|
-| `#E2E1DC` | Main section dividers on white |
-| `#DCDBD7` | Card and service block borders |
-| `#EDECE8` | Subtle inner row borders, table rows |
-| `#CFCEC9` | Form input borders (default) |
-| `#E4E3DE` | About section internal borders |
-| `#242422` | Dividers on dark (`#020201`) background |
-| `#2E2E2C` | Button borders on dark background |
+| `#E1E1E1` | Main section dividers on white |
+| `#DBDBDB` | Card and service block borders |
+| `#ECECEC` | Subtle inner row borders, table rows |
+| `#CECECE` | Form input borders (default) |
+| `#E3E3E3` | About section internal borders |
+| `#242424` | Dividers on dark (`#020202`) background |
+| `#2E2E2E` | Button borders on dark background |
 
 ---
 
@@ -144,7 +151,7 @@ Display text (Alfa Slab One) keeps its fluid sizes on mobile and is outside the 
 
 **Page Gutters**
 - Horizontal: `clamp(24px, 5vw, 64px)` (fluid, never hardcoded)
-- Nav height: `98px` fixed
+- Nav height: `96px` fixed
 
 **Section Blocks**
 - Vertical section padding: `clamp(48px, 6vw, 96px)` typical; up to `clamp(64px, 7vw, 96px)` for hero-weight sections
@@ -157,8 +164,8 @@ Display text (Alfa Slab One) keeps its fluid sizes on mobile and is outside the 
 
 - **Single-column max-width container** centered with `margin: 0 auto` and horizontal `clamp()` gutters.
 - **Two-column flex rows** with `flex-wrap: wrap` and `gap: clamp(40px, 5vw, 72px)` for service and about layouts. Each column uses `flex: 1 1 340px` / `flex: 1 1 380px` so they collapse naturally on mobile.
-- **Nav is fixed**, `z-index: 60`, `height: 98px`. All page content has `padding-top: 98px`.
-- **Sections alternate** between `#FFFFFF` and `#EAEAEA` backgrounds. Dark sections (`#020201`) are used sparingly for strong contrast moments.
+- **Nav is fixed**, `z-index: 60`, `height: 96px`. All page content has `padding-top: 96px`.
+- **Sections alternate** between `#FFFFFF` and `#EAEAEA` backgrounds. Dark sections (`#020202`) are used sparingly for strong contrast moments.
 - **No border-radius** on layout elements, service cards, buttons, or badges — sharp rectangular corners throughout. Exceptions: radio inputs (`border-radius: 9999px`, see `globals.css`) and the Portfolio carousel's pagination dots (small circular indicators, not a card/button/badge).
 
 ---
@@ -170,14 +177,16 @@ Display text (Alfa Slab One) keeps its fluid sizes on mobile and is outside the 
 background: #1254D9;
 color: #FFFFFF;
 border: 1.5px solid #1254D9;
-padding: 15px 24px;
-font-size: 16px;
+min-height: 52px;             /* Home hero and work-page buttons (2026-12-19); 4px grid */
+box-sizing: border-box;
+padding: 0 24px;
+font-size: 18px;             /* site buttons are 18; mobile always 18 */
 font-weight: 600;
-letter-spacing: 0.6px;
+letter-spacing: 0.05em;
 text-transform: uppercase;
 border-radius: 0; /* sharp corners */
 cursor: pointer;
-transition: all 0.2s ease;
+transition: background-color .2s ease, border-color .2s ease, color .2s ease;
 
 /* Hover */
 background: #0E45B5;
@@ -200,7 +209,7 @@ A 7×7px square, no border-radius, color `#1254D9`, `margin-top: 8px`, paired wi
 ### Form Inputs
 ```css
 padding: 12px 14px;
-border: 1px solid #DCDBD7;
+border: 1px solid #DBDBDB;
 font-size: 18px;
 color: #111111;
 background: #FFFFFF;
@@ -208,7 +217,7 @@ outline: none;
 /* Focus (via global :focus-visible, not a custom input rule) */
 outline: 2px solid #1254D9;
 ```
-No border-radius. Placeholder color: `#A6A5A0`.
+No border-radius. Placeholder color: `#A5A5A5`.
 
 ### Pill Badge (exception to no-radius rule)
 ```css
@@ -277,24 +286,24 @@ body {
   overflow-x: hidden;
 }
 input, select, textarea, button { font-family: inherit; }
-::placeholder { color: #A6A5A0; }
+::placeholder { color: #A5A5A5; }
 ```
 
 ---
 
 ## 8. Dark Section Overrides
 
-Not currently applied anywhere in the live site (Portfolio and Home's dark panel were both converted to light backgrounds). Kept as reference for any future dark section — when inside a `background: #020201` section, override colors as follows:
+Not currently applied anywhere in the live site (Portfolio and Home's dark panel were both converted to light backgrounds). Kept as reference for any future dark section — when inside a `background: #020202` section, override colors as follows:
 
 | Element | Dark-bg value |
 |---|---|
 | Heading text | `#FFFFFF` |
-| Body / meta text | `#9A9A95` |
+| Body / meta text | `#9A9A9A` |
 | Eyebrow / labels | `#5B7BD6` |
-| Dividers | `#242422` |
+| Dividers | `#242424` |
 | Counter / index | `#1254D9` (unchanged) |
-| Card surface | `#0E0E0D` |
-| Card border | `#242422` |
+| Card surface | `#0E0E0E` |
+| Card border | `#242424` |
 | Button border (outline) | `#2A3A60` (default), `#5B7BD6` (hover) |
 
 ---
@@ -307,9 +316,9 @@ Not currently applied anywhere in the live site (Portfolio and Home's dark panel
 - Portfolio carousel cards: square (`aspect-ratio: 1/1`), `clamp(220px, 28vw, 340px)` wide (`CoverflowCarousel.tsx`)
 - About photo: `flex: 0 0 35%` of the row, `object-position: 60% 22%`
 - School/affiliation logos: `height: 175px; width: auto`
-- Nav logo: CM key mark (`/website-logo.png`), `50px` tall desktop / `36px` mobile, inside the fixed `98px` header
+- Nav logo: CM key mark (`/website-logo.png`), `50px` tall desktop / `36px` mobile, inside the fixed `96px` header
 - Footer logo: Keynote Music Publishing (`/keynote-publishing-v2.png`), `234px` wide desktop / `180px` mobile. The PNG is the supplied "New Keynote for Website.png" **unedited** (white keyhole — do not make it transparent), cropped to the logo + 2px right pad so it is 3862×918 with 3824×898 of ink. **Rename the file (v3, …) whenever its contents change** — Next's optimized-image URL otherwise stays identical and browsers/CDN keep serving the old picture.
 - **Mobile footer** (≤768px): centered copyright, no `|` divider, tagline ("Arranger · Composer · Educator") on its own line; 14px text; spacing 24px top → logo → 21px → divider → 18px → text → ~20px → icons/email → 24px bottom. The logo is nudged down 3px (`paddingTop: 3` / `marginBottom: 21`) because its ink is top-heavy (visual centroid ~39% down).
 - **Mobile Home hero** stretches (`minHeight: calc(100svh - <measured footer height>px + 2px)`) so hero + footer exactly fill the viewport — no black band under the footer. Footer height is measured with a `ResizeObserver`, not hardcoded.
 - **Mobile menu overlay**: Projects and About render their logo PNGs (`projects-logo.png`, `about-logo.png`) via a CSS mask colored with `currentColor` (white; blue `#1254D9` when active), `MENU_LOGOS` in `Nav.tsx`. Home, Portfolio and Contact are still Alfa text until matching assets exist (`selected-works-logo` / `contact-logo` say different words). Each row stays 80px tall (1.5em line box).
-- Audio player (Portfolio): transparent, no border; unplayed waves `#CFCEC9`, played waves `#0B3A9A` (player-only color, not a brand token); play button ring/icon `#111111`
+- Audio player (Portfolio): transparent, no border; unplayed waves `#CECECE`, played waves `#0B3A9A` (player-only color, not a brand token); play button ring/icon `#111111`

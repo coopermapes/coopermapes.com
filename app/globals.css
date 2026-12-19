@@ -7,25 +7,24 @@
 
   /* Brand colors */
   --color-black: #111111;
-  --color-rich-black: #020201;
+  --color-rich-black: #020202;
   --color-white: #ffffff;
   --color-gray: #eaeaea;
-  --color-border: #dcdbd7;
+  --color-border: #DBDBDB;
   --color-blue: #1254d9;
   --color-blue-hover: #0e45b5;
   --color-blue-light: #5b7bd6;
   --color-muted: #5a5a5a;
-  --color-secondary-text: #6a6a6a;
   --color-dark-text: #3a3a3a;
-  --color-placeholder: #a6a5a0;
-  --color-step-gray: #9a9a95;
+  --color-placeholder: #A5A5A5;
+  --color-step-gray: #9A9A9A;
   /* Input & surface colors */
-  --color-input-border: #cfcec9;
-  --color-divider: #e4e3de;
-  --color-surface-step: #f7f6f4;
+  --color-input-border: #CECECE;
+  --color-divider: #E3E3E3;
+  --color-surface-step: #F6F6F6;
   /* Dark section colors */
-  --color-dark-border: #242422;
-  --color-dark-card: #0a0a09;
+  --color-dark-border: #242424;
+  --color-dark-card: #0A0A0A;
   /* Button component tokens */
   --color-accent: rgba(18, 84, 217, 0.08);
   --color-accent-foreground: #111111;
@@ -89,7 +88,7 @@ textarea:focus-visible {
 }
 
 html {
-  /* White, matching the pages. Shows in iPhone overscroll. Was #020201 (from a dark-footer era,
+  /* White, matching the pages. Shows in iPhone overscroll. Was #020202 (from a dark-footer era,
      41a042e), which showed as a black stripe in the old reserved scrollbar gutter. */
   background: #FFFFFF;
 }
@@ -144,13 +143,13 @@ html {
 body {
   font-family: var(--font-body), Georgia, serif;
   color: var(--color-black);
-  background: #020201;
+  background: #020202;
 }
 
 /* Suppress default dark mode — this site has no dark theme */
 @media (prefers-color-scheme: dark) {
   body {
-    background: #020201;
+    background: #020202;
     color: var(--color-black);
   }
 }

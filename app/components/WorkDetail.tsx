@@ -71,7 +71,7 @@ function usePayhip(enabled: boolean) {
 const buttonText: React.CSSProperties = {
   fontFamily: "var(--font-body)",
   fontWeight: 600,
-  letterSpacing: ".6px",
+  letterSpacing: "0.05em",
   textTransform: "uppercase",
 };
 
@@ -90,7 +90,7 @@ function PurchaseButton({ payhipId, label, mobileLabel, variant = "primary", isM
     : label;
   const html =
     `<a href="https://payhip.com/b/${payhipId}" class="payhip-add-to-cart-button" data-theme="none" data-product="${payhipId}" ` +
-    `style="display:block;padding:15px var(--pb-pad-x, 24px);color:inherit;text-decoration:none;text-align:center">${text}</a>`;
+    `style="flex:1 1 auto;display:flex;align-items:center;justify-content:center;padding:0 var(--pb-pad-x, 24px);color:inherit;text-decoration:none;text-align:center">${text}</a>`;
   // React 19 rewrites innerHTML whenever the dangerouslySetInnerHTML OBJECT is new, even if the
   // string is identical (react-dom 19.2.4 updateProperties compares props with !==). A fresh
   // { __html } on every render meant any re-render (this button's own hover, the cover hover, a
@@ -107,6 +107,9 @@ function PurchaseButton({ payhipId, label, mobileLabel, variant = "primary", isM
       onMouseLeave={isMobile ? undefined : () => setHovered(false)}
       style={{
         ...buttonText,
+        // 52px tall like the Home buttons (on the 4px grid; it was 51: 15px padding + 18px text + 3px
+        // border). minHeight, not height, so a label that ever wraps grows the button instead of clipping.
+        display: "flex", minHeight: 52, boxSizing: "border-box",
         fontSize: 18, // desktop raised from 16 at Cooper's request; mobile buttons are always 18 (VISUAL_STANDARDS §1)
         // Mobile: no letter-spacing and 12px side padding (with the <a> above) so "PURCHASE SCORE & PARTS - $30"
         // (294px of text) stays on one line down to a 375px-wide phone instead of dropping "$30" (2026-12-07).
@@ -137,7 +140,8 @@ function InquireButton({ w, isMobile }: { w: ScoreWork; isMobile: boolean }) {
         ...(isMobile && { letterSpacing: 0 }), // matches PurchaseButton on mobile
         width: "100%", // fills the 420px column like the Purchase buttons
         display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-        padding: isMobile ? "15px 12px" : "15px 24px",
+        minHeight: 52, boxSizing: "border-box", // same height as PurchaseButton
+        padding: isMobile ? "0 12px" : "0 24px",
         color: hovered ? "#FFFFFF" : "#1254D9",
         background: hovered ? "#1254D9" : "transparent",
         border: "1.5px solid #1254D9",
@@ -173,7 +177,7 @@ function PerusalViewer({ w, start, onClose, isMobile }: { w: ScoreWork; start: n
   const page = pages[i];
   const navBtn = (disabled: boolean): React.CSSProperties => ({
     display: "grid", placeItems: "center", width: 48, height: 48,
-    background: "transparent", border: "1px solid #2E2E2C", color: "#FFFFFF",
+    background: "transparent", border: "1px solid #2E2E2E", color: "#FFFFFF",
     cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.3 : 1,
   });
 
@@ -183,11 +187,11 @@ function PerusalViewer({ w, start, onClose, isMobile }: { w: ScoreWork; start: n
       aria-modal="true"
       aria-label={`${w.title} perusal score`}
       onClick={onClose}
-      style={{ position: "fixed", inset: 0, zIndex: 100, background: "rgba(2,2,1,0.94)", display: "flex", flexDirection: "column" }}
+      style={{ position: "fixed", inset: 0, zIndex: 100, background: "rgba(2, 2, 2,0.94)", display: "flex", flexDirection: "column" }}
     >
       <div onClick={(e) => e.stopPropagation()} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: isMobile ? "12px 16px" : "16px 24px", color: "#FFFFFF", fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 500 }}>
         {/* The page count only shows for multi-page perusals, like the arrows; "1/1" says nothing (Cooper, 2026-12-07). */}
-        <span>{w.title} <span style={{ color: "#9A9A95", margin: "0 8px" }}>|</span> Perusal score{pages.length > 1 && <>{" "}<span style={{ color: "#9A9A95", margin: "0 8px" }}>|</span> {i + 1}/{pages.length}</>}</span>
+        <span>{w.title} <span style={{ color: "#9A9A9A", margin: "0 8px" }}>|</span> Perusal score{pages.length > 1 && <>{" "}<span style={{ color: "#9A9A9A", margin: "0 8px" }}>|</span> {i + 1}/{pages.length}</>}</span>
         <button type="button" onClick={onClose} aria-label="Close perusal score" style={{ ...navBtn(false), border: "none" }}>
           <X size={24} />
         </button>
@@ -229,13 +233,13 @@ function PerusalViewer({ w, start, onClose, isMobile }: { w: ScoreWork; start: n
 function Dropdown({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
-    <div style={{ borderTop: "1px solid #DCDBD7", borderBottom: "1px solid #DCDBD7" }}>
+    <div style={{ borderTop: "1px solid #DBDBDB", borderBottom: "1px solid #DBDBDB" }}>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-controls={id}
-        style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, background: "transparent", border: "none", padding: "14px 0", cursor: "pointer", fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 600, letterSpacing: ".5px", textTransform: "uppercase", color: "#111111", textAlign: "left" }}
+        style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, background: "transparent", border: "none", padding: "16px 0", cursor: "pointer", fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase", color: "#111111", textAlign: "left" }}
       >
         {label}
         <Plus size={16} weight="bold" aria-hidden style={{ flexShrink: 0, transition: "transform .35s ease", transform: open ? "rotate(45deg)" : "rotate(0deg)" }} />
@@ -253,7 +257,7 @@ function Meta({ w }: { w: ScoreWork }) {
     <>
       {[w.duration, w.grade, w.year].map((part, i) => (
         <span key={i}>
-          {i > 0 && <span style={{ color: "#B6B5AD", margin: "0 10px" }}>|</span>}
+          {i > 0 && <span style={{ color: "#B5B5B5", margin: "0 8px" }}>|</span>}
           {part}
         </span>
       ))}
@@ -273,8 +277,8 @@ function titleFontSize(w: ScoreWork, isMobile: boolean) {
 }
 
 const sectionHeading: React.CSSProperties = {
-  fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 500, letterSpacing: "1.4px",
-  textTransform: "uppercase", color: "#1254D9", margin: "0 0 12px",
+  fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 500, letterSpacing: "0.05em",
+  textTransform: "uppercase", color: "#111111", margin: "0 0 12px", // black like the Home roles line (2026-12-19)
 };
 
 export default function WorkDetail({ slug }: { slug: string }) {
@@ -297,7 +301,7 @@ export default function WorkDetail({ slug }: { slug: string }) {
   const lifted = !isMobile && hasPerusal && imgHover;
 
   return (
-    <section style={{ background: "#FFFFFF", minHeight: "calc(100vh - 98px)" }}>
+    <section style={{ background: "#FFFFFF", minHeight: "calc(100vh - 96px)" }}>
       <div style={{ maxWidth: 1180, margin: "0 auto", padding: isMobile ? `32px ${GUTTER} 64px` : `48px ${GUTTER} 96px` }}>
         <FadeUp delay={150} onMount>
           {/* Back to /portfolio with this work's row (Arrangements or Ensemble/Chamber/Solo) already open. */}
@@ -320,8 +324,10 @@ export default function WorkDetail({ slug }: { slug: string }) {
                 // Mobile: 64% wide and centered, so the title, audio and buttons start ~160px sooner on
                 // a phone (full width it was 443px tall and pushed the title below the fold; 2026-12-07).
                 display: "flex", alignItems: "center", justifyContent: "center", width: isMobile ? "64%" : "100%", margin: isMobile ? "0 auto" : undefined,
-                aspectRatio: "1200 / 1553", padding: 0, background: "#FFFFFF",
-                border: `1px solid ${lifted ? "#BDBCB6" : "#DCDBD7"}`, cursor: hasPerusal ? "pointer" : "default",
+                // The frame takes the cover's own shape (landscape covers too). It was fixed at Joy's portrait
+                // 1200/1553, which would have put a landscape cover between empty bands (2026-12-19).
+                aspectRatio: `${w.width} / ${w.height}`, padding: 0, background: "#FFFFFF",
+                border: `1px solid ${lifted ? "#BCBCBC" : "#DBDBDB"}`, cursor: hasPerusal ? "pointer" : "default",
                 transition: "transform .2s ease, box-shadow .2s ease, border-color .2s ease",
                 transform: lifted ? "translateY(-4px)" : "none",
                 boxShadow: lifted ? "0 10px 24px rgba(0,0,0,0.10)" : "0 0 0 rgba(0,0,0,0)",
@@ -346,8 +352,8 @@ export default function WorkDetail({ slug }: { slug: string }) {
             <div style={{ fontFamily: "var(--font-body)", fontSize: 20, fontWeight: 600, color: "#111111", marginTop: 16, textAlign: mobileAlign }}>{w.ensemble}</div>
             {/* Arrangements credit the arranger, matching the title page ("arr. COOPER MAPES"), so the piece
                 doesn't read as an original composition. */}
-            {isArrangement && <div style={{ fontFamily: "var(--font-body)", fontSize: 18, fontWeight: 500, color: "#3A3A3A", marginTop: 6 /* same as the details line below: one group, one gap */, textAlign: mobileAlign }}>arr. Cooper Mapes</div>}
-            <div style={{ fontFamily: "var(--font-body)", fontSize: 18, color: "#5A5A5A", marginTop: 6, textAlign: mobileAlign }}><Meta w={w} /></div>
+            {isArrangement && <div style={{ fontFamily: "var(--font-body)", fontSize: 18, fontWeight: 500, color: "#5A5A5A", marginTop: 4 /* same as the details line below: one group, one gap; supporting grey */, textAlign: mobileAlign }}>arr. Cooper Mapes</div>}
+            <div style={{ fontFamily: "var(--font-body)", fontSize: 18, color: "#5A5A5A", marginTop: 4, textAlign: mobileAlign }}><Meta w={w} /></div>
 
             {/* Listen before buying: title, details, recording, then the purchase buttons. Same player
                 as the Marching Band row on /portfolio; side padding 0 so it lines up with the text. Its top line
@@ -380,10 +386,10 @@ export default function WorkDetail({ slug }: { slug: string }) {
                 <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                   <PurchaseButton
                     payhipId={w.payhipId!}
-                    label={`Purchase ${w.productLabel.includes("parts") ? "Score &amp; Parts" : "Score"} - $${w.price}`}
+                    label={`Purchase ${w.includesParts ? "Score &amp; Parts" : "Score"} - $${w.price}`}
                     // Phones drop "Purchase" from the long label so it stays on one line on 360px screens and
                     // pairs with "Score Only - $5" below (Cooper, 2026-12-07). "Purchase Score - $10" already fits.
-                    mobileLabel={w.productLabel.includes("parts") ? `Score &amp; Parts - $${w.price}` : undefined}
+                    mobileLabel={w.includesParts ? `Score &amp; Parts - $${w.price}` : undefined}
                     isMobile={isMobile}
                   />
                   {scoreOnlyOnSale && (
@@ -402,7 +408,7 @@ export default function WorkDetail({ slug }: { slug: string }) {
                     {/* Tells buyers the buttons hand off to Payhip (Cooper, 2026-12-07). Worded to stay true
                         whether payhip.js opens its checkout as an overlay (desktop) or a new page. */}
                     <span style={{ display: "block", marginTop: 12 }}>
-                      Music checkout is handled securely by Payhip.
+                      Payments are processed by Payhip.
                     </span>
                     {/* Own block with a 12px gap so the PO line reads separately from the edition text. */}
                     <span style={{ display: "block", marginTop: 12 }}>
@@ -421,7 +427,7 @@ export default function WorkDetail({ slug }: { slug: string }) {
 
         {hasDetails && (
           <FadeUp delay={450}>
-            <div style={{ marginTop: isMobile ? 48 : 72, paddingTop: isMobile ? 32 : 48, borderTop: "1px solid #E2E1DC", display: "grid", gridTemplateColumns: isMobile ? "1fr" : "minmax(0,3fr) minmax(0,2fr)", gap: isMobile ? 32 : "clamp(40px,5vw,72px)" }}>
+            <div style={{ marginTop: isMobile ? 48 : 72, paddingTop: isMobile ? 32 : 48, borderTop: "1px solid #DBDBDB", display: "grid", gridTemplateColumns: isMobile ? "1fr" : "minmax(0,3fr) minmax(0,2fr)", gap: isMobile ? 32 : "clamp(40px,5vw,72px)" }}>
               {w.programNote?.length ? (
                 <div>
                   <h2 style={sectionHeading}>Program Note</h2>

@@ -54,6 +54,11 @@ const SOCIAL = [
   },
 ];
 
+// Footer links share one rest color (the footer text grey) and one hover color (accent blue,
+// the site-wide link hover), so the icons and the email behave the same way.
+const LINK_COLOR = "#5A5A5A";
+const LINK_HOVER = "#1254D9";
+
 function SocialLink({ href, label, icon }: { href: string; label: string; icon: React.ReactNode }) {
   const [hov, setHov] = useState(false);
   return (
@@ -64,7 +69,7 @@ function SocialLink({ href, label, icon }: { href: string; label: string; icon: 
       aria-label={label}
       onMouseEnter={() => setHov(true)}
       onMouseLeave={() => setHov(false)}
-      style={{ color: hov ? "#1254D9" : "#111111", transition: "color .2s ease", display: "flex", alignItems: "center" }}
+      style={{ color: hov ? LINK_HOVER : LINK_COLOR, transition: "color .2s ease", display: "flex", alignItems: "center" }}
     >
       {icon}
     </a>
@@ -143,26 +148,26 @@ export default function Footer() {
         display: "grid",
         gridTemplateColumns: "1fr auto 1fr",
         alignItems: "center",
-        gap: 18,
-        borderTop: "1px solid #DCDBD7",
+        gap: 16,
+        borderTop: "1px solid #DBDBDB",
         paddingTop: 24,
       } : {
         display: "flex",
         flexWrap: "wrap",
         alignItems: "center",
         justifyContent: "space-between",
-        gap: 18,
-        borderTop: "1px solid #DCDBD7",
-        paddingTop: isMobile ? 18 : 24,
+        gap: 16,
+        borderTop: "1px solid #DBDBDB",
+        paddingTop: isMobile ? 16 : 24,
       }}>
-        <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", alignItems: "center", gap: isMobile ? 6 : 14, width: isMobile ? "100%" : undefined }}>
+        <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", alignItems: "center", width: isMobile ? "100%" : undefined }}>
           <span style={{
             fontFamily: "var(--font-body)",
             fontSize: isMobile ? 14 : 16,
             fontWeight: 500,
-            letterSpacing: isMobile ? "0.5px" : "1.2px", lineHeight: 1.5,
+            letterSpacing: "0.05em", lineHeight: 1.5,
             textTransform: "uppercase",
-            color: "#3A3A3A",
+            color: "#5A5A5A",
             width: isMobile ? "100%" : undefined,
             textAlign: isMobile ? "center" : undefined,
           }}>
@@ -172,7 +177,7 @@ export default function Footer() {
             ) : (
               <>
                 © Cooper Mapes 2026{" "}
-                <span style={{ color: "#B6B5AD" }}>|</span>
+                <span style={{ color: "#B5B5B5" }}>|</span>
                 {" "}Arranger · Composer · Educator
               </>
             )}
@@ -181,14 +186,14 @@ export default function Footer() {
 
         {inline && logo}
 
-        <div style={{ display: "flex", gap: isMobile ? 0 : 18, alignItems: "center", width: isMobile ? "100%" : undefined, justifyContent: isMobile ? "space-between" : undefined, justifySelf: inline ? "end" : undefined }}>
+        <div style={{ display: "flex", gap: isMobile ? 0 : 16, alignItems: "center", width: isMobile ? "100%" : undefined, justifyContent: isMobile ? "space-between" : undefined, justifySelf: inline ? "end" : undefined }}>
           {SOCIAL.map(s => (
             <SocialLink key={s.key} href={s.href} label={s.label} icon={s.icon} />
           ))}
-          <span style={{ color: "#B6B5AD" }}>|</span>
+          <span style={{ color: "#B5B5B5" }}>|</span>
           <EmailLink
-            color="#3A3A3A"
-            hoverColor="#111111"
+            color={LINK_COLOR}
+            hoverColor={LINK_HOVER}
             style={{ fontFamily: "var(--font-body)", fontSize: isMobile ? 14 : 16, fontWeight: 500 }}
           >
             {CONTACT_EMAIL}
