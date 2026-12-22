@@ -9,7 +9,7 @@
 //  1. Title page: export the cover, resize to 1200px wide (keep its shape; landscape is fine),
 //     save as public/portfolio/images/<name>.jpg, and set `image`, `width`, `height` to match.
 //  2. Required fields: slug (lowercase letters/digits only, e.g. "silentnight"), category,
-//     title, ensemble, duration (prime style, e.g. 3'), grade ("Grade 3.5"), year, includesParts.
+//     title, ensemble, duration ("3m" or "30s"), grade ("Grade 3.5"), year, includesParts.
 //  3. Long titles: if any word is wider than ~9em of Alfa Slab One, set `titleLines` and
 //     `titleFitEm` (see the Improvisation entry) or the heading overflows its column.
 //  4. Recording (optional): MP3 into public/portfolio/audio/, set `audio` ({ src, length "m:ss" }),
@@ -22,6 +22,8 @@
 //  8. To sell it: upload the ZIP to Payhip, paste the product code (the part after payhip.com/b/)
 //     into `payhipId`, set `price` (whole dollars). Optional cheaper edition: `scoreOnly`.
 //     No `payhipId` = the page shows "Inquire About This Work" instead of a price.
+//     Arrangement of a COPYRIGHTED song: never Payhip. ArrangeMe's license only covers sales through
+//     ArrangeMe, so set `arrangeMe` instead (see HEY!), and add `arrangeme` to the make-perusal.py command.
 //  9. Check it in `npm run dev` at localhost:3000/<slug>, desktop and phone width, then push.
 //
 // Optional content (programNote, instrumentation, premiere, perusal, audio) is simply left
@@ -44,7 +46,8 @@ export type ScoreWork = {
   titleLines?: string[];
   titleFitEm?: number;
   ensemble: string;
-  duration: string;          // prime style, e.g. 3'
+  duration: string;          // "3m" = minutes, "30s" = seconds (Cooper, 2026-12-22: 30" read as minutes).
+                             // Hidden pieces still use the old 3' style; convert when un-hiding.
   grade: string;
   year: string;
   image: string;             // title-page artwork in public/portfolio/images/
@@ -57,6 +60,11 @@ export type ScoreWork = {
   includesParts: boolean;
   // Optional cheaper second edition (separate Payhip product), shown as a second, outlined button.
   scoreOnly?: { payhipId?: string; price: number };
+  // Licensed arrangements sold through ArrangeMe instead of Payhip. `url` = the Sheet Music Plus product page the
+  // Purchase button opens; until it is set the page shows the Inquire button. Never combine with payhipId.
+  arrangeMe?: { url?: string };
+  original?: string;         // source song, shown in grey above "arr. Cooper Mapes", e.g. "TGIF by GloRilla"
+  commission?: string;       // full sentence, shown under the details line
   programNote?: string[];    // one string per paragraph
   instrumentation?: string[]; // one line each; shown in the "Instrumentation" dropdown on the work page
   premiere?: string;
@@ -145,11 +153,39 @@ export const SCORE_WORKS: ScoreWork[] = [
 
   // ── Arrangements ──
   {
+    slug: "hey",
+    category: "arrangement",
+    title: "HEY!",
+    ensemble: "Marching Band",
+    duration: "30s",           // 18 bars at 144 bpm = 30s; the recording rings out past that
+    grade: "Grade 4",
+    year: "2026",
+    // From Desktop/Hey Cover Art.png (1545x1999), resized.
+    image: "/portfolio/images/hey-title.jpg",
+    width: 1200,
+    height: 1553,
+    includesParts: true,
+    arrangeMe: { url: "https://www.sheetmusicplus.com/en/product/tgif-23831334.html" }, // the store page ArrangeMe publishes to (its arrangeme.com/title/ link is seller-only)
+    original: "TGIF by GloRilla", // same wording as the cover (Cooper, 2026-12-22)
+    commission: "Commissioned by the University\u00a0of\u00a0Memphis Mighty\u00a0Sound of the South, 2026.", // from the score
+    // Page 1 of 3, from "DIRECTORS SCORE - Hey!.pdf" (publisher notice corrected).
+    perusal: [{ src: "/works/hey/perusal-1-5fe3ff21.jpg", width: 1650, height: 1275 }],
+    // From Desktop/Composition Files/Hey - Stands Tune ed..mp3, minus 1.5s of opening silence and 5% volume; 31.7s.
+    audio: { src: "/portfolio/audio/hey.mp3", length: "0:32" },
+    // From the score's staves. No percussion or bari sax part.
+    instrumentation: [
+      "Piccolo, Clarinet",
+      "Alto Sax, Tenor Sax",
+      "Trumpet 1/2/3, Mellophone",
+      "Trombone 1/2, Tbn. 3/Euph, Tuba",
+    ],
+  },
+  {
     slug: "joytotheworld",            // was /works/joy-to-the-world (redirected in next.config.ts)
     category: "arrangement",
     title: "Joy to the World",
     ensemble: "Parade Band",   // title page: "For Parade Band - 2026, Grade 3.5"
-    duration: "1'",            // recording is 0:57
+    duration: "1m",            // recording is 0:57
     grade: "Grade 3.5",
     year: "2026",              // confirmed by Cooper 2026-12-03 (old carousel entry wrongly said 2024)
     // From Arranging Master Folder/Joy to the World/Joy to the World Title Page.png (1545x1999), resized.
@@ -191,6 +227,12 @@ for (const w of SCORE_WORKS) {
   }
   if (RESERVED_PATHS.includes(w.slug)) {
     throw new Error(`scoreWorks: slug "${w.slug}" is already a page on the site; pick another.`);
+  }
+}
+
+for (const w of SCORE_WORKS) {
+  if (w.arrangeMe && (w.payhipId || w.scoreOnly)) {
+    throw new Error(`scoreWorks: "${w.slug}" is licensed through ArrangeMe, so it can't also be sold on Payhip.`);
   }
 }
 

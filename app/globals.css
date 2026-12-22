@@ -143,13 +143,13 @@ html {
 body {
   font-family: var(--font-body), Georgia, serif;
   color: var(--color-black);
-  background: #020202;
+  background: #FFFFFF; /* was near-black: a black strip showed above work pages until the nav appeared */
 }
 
 /* Suppress default dark mode — this site has no dark theme */
 @media (prefers-color-scheme: dark) {
   body {
-    background: #020202;
+    background: #FFFFFF; /* was near-black: a black strip showed above work pages until the nav appeared */
     color: var(--color-black);
   }
 }

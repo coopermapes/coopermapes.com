@@ -127,6 +127,33 @@ function PurchaseButton({ payhipId, label, mobileLabel, variant = "primary", isM
   );
 }
 
+// Licensed arrangements: a plain link to the ArrangeMe listing, styled like the primary PurchaseButton.
+// Opens in a new tab so the recording and score stay open here.
+function ArrangeMeButton({ url, includesParts, isMobile }: { url: string; includesParts: boolean; isMobile: boolean }) {
+  const [hovered, setHovered] = useState(false);
+  const fill = hovered ? "#0E45B5" : "#1254D9";
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      onMouseEnter={isMobile ? undefined : () => setHovered(true)}
+      onMouseLeave={isMobile ? undefined : () => setHovered(false)}
+      style={{
+        ...buttonText,
+        fontSize: 18, // matches PurchaseButton
+        ...(isMobile && { letterSpacing: 0 }),
+        width: "100%", display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center",
+        minHeight: 52, boxSizing: "border-box", padding: isMobile ? "0 12px" : "0 24px",
+        color: "#FFFFFF", background: fill, border: `1.5px solid ${fill}`, textDecoration: "none",
+        transition: "background-color .2s ease, border-color .2s ease",
+      }}
+    >
+      Purchase {includesParts ? "Score & Parts" : "Score"}
+    </a>
+  );
+}
+
 function InquireButton({ w, isMobile }: { w: ScoreWork; isMobile: boolean }) {
   const [hovered, setHovered] = useState(false);
   return (
@@ -352,8 +379,10 @@ export default function WorkDetail({ slug }: { slug: string }) {
             <div style={{ fontFamily: "var(--font-body)", fontSize: 20, fontWeight: 600, color: "#111111", marginTop: 16, textAlign: mobileAlign }}>{w.ensemble}</div>
             {/* Arrangements credit the arranger, matching the title page ("arr. COOPER MAPES"), so the piece
                 doesn't read as an original composition. */}
+            {w.original && <div style={{ fontFamily: "var(--font-body)", fontSize: 18, fontWeight: 500, color: "#5A5A5A", marginTop: 4, textAlign: mobileAlign }}>{w.original}</div>}
             {isArrangement && <div style={{ fontFamily: "var(--font-body)", fontSize: 18, fontWeight: 500, color: "#5A5A5A", marginTop: 4 /* same as the details line below: one group, one gap; supporting grey */, textAlign: mobileAlign }}>arr. Cooper Mapes</div>}
             <div style={{ fontFamily: "var(--font-body)", fontSize: 18, color: "#5A5A5A", marginTop: 4, textAlign: mobileAlign }}><Meta w={w} /></div>
+            {w.commission && <div style={{ fontFamily: "var(--font-body)", fontSize: 18, lineHeight: 1.5, color: "#5A5A5A", marginTop: 16, maxWidth: isMobile ? undefined : 420, textAlign: mobileAlign, textWrap: "balance" }}>{w.commission}</div>}
 
             {/* Listen before buying: title, details, recording, then the purchase buttons. Same player
                 as the Marching Band row on /portfolio; side padding 0 so it lines up with the text. Its top line
@@ -396,6 +425,8 @@ export default function WorkDetail({ slug }: { slug: string }) {
                     <PurchaseButton payhipId={w.scoreOnly!.payhipId!} label={`Score Only - $${w.scoreOnly!.price}`} variant="secondary" isMobile={isMobile} />
                   )}
                 </div>
+              ) : w.arrangeMe?.url ? (
+                <ArrangeMeButton url={w.arrangeMe.url} includesParts={w.includesParts} isMobile={isMobile} />
               ) : (
                 <InquireButton w={w} isMobile={isMobile} />
               )}
@@ -415,6 +446,9 @@ export default function WorkDetail({ slug }: { slug: string }) {
                       Paying with a school purchase order? <span style={{ whiteSpace: isMobile ? "nowrap" : undefined }}><InlineLink href={`/contact?topic=po&work=${encodeURIComponent(w.title)}`}>Request an invoice</InlineLink>.</span>
                     </span>
                   </>
+                ) : w.arrangeMe ? (
+                  // No invoice line: ArrangeMe's license doesn't let Cooper sell these directly.
+                  <>{w.arrangeMe.url ? "Licensed through ArrangeMe, sold on Sheet Music Plus." : "The sheet music is licensed through ArrangeMe."}</>
                 ) : (
                   <>Ask about the score and parts, a perusal copy, or performance plans.</>
                 )}

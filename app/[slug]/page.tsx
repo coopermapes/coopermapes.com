@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!w) return {};
   return {
     title: `${w.title} (${w.ensemble})`,
-    description: `${w.title} for ${w.ensemble.toLowerCase()}${w.category === "arrangement" ? ", arranged by" : " by"} Cooper Mapes. ${w.grade}, ${w.duration.replace("'", " min")}, ${w.year}. Published by Keynote Music Publishing.`,
+    description: `${w.title}${w.original ? ` (${w.original})` : ""} for ${w.ensemble.toLowerCase()}${w.category === "arrangement" ? ", arranged by" : " by"} Cooper Mapes. ${w.grade}, ${w.duration.replace(/(\d)(?:m\b|')/g, "$1 min").replace(/(\d)s\b/g, "$1 sec")}, ${w.year}. Published by Keynote Music Publishing.`,
     alternates: { canonical: `/${w.slug}` },
   };
 }
