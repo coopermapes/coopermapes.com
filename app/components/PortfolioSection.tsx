@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { fitTitle } from "../lib/fitTitle";
 import { ARRANGEMENT_WORKS, ENSEMBLE_WORKS, type ScoreWork } from "../lib/scoreWorks";
 import { useIsMobile } from "../hooks/useIsMobile";
 import { FadeUp } from "./FadeUp";
@@ -180,8 +181,9 @@ function EnsembleCard({ w, isMobile }: { w: ScoreWork; isMobile: boolean }) {
           style={{ display: "block", width: "100%", height: "auto" }}
         />
       </div>
-      <figcaption style={{ marginTop: 16, textAlign: "center" }}>
-        <div style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: isMobile ? 22 : 26, lineHeight: 1.05, letterSpacing: "0", textTransform: "uppercase", color: "#111111" }}>{w.title}</div>
+      <figcaption style={{ marginTop: 16, textAlign: "center", containerType: "inline-size" }}>
+        {/* One line always (fitTitle). The line height is fixed so a shrunk title keeps the text below level with the other cards. */}
+        <div style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: fitTitle(isMobile ? "22px" : "26px", w.title), whiteSpace: "nowrap", lineHeight: isMobile ? "24px" : "28px", letterSpacing: "0", textTransform: "uppercase", color: "#111111" }}>{w.title}</div>
         <div style={{ fontFamily: "var(--font-body)", fontSize: 18, fontWeight: 600, color: "#111111", marginTop: 8 }}>{w.ensemble}</div>
         <div style={{ fontFamily: "var(--font-body)", fontSize: 18, color: "#5A5A5A", marginTop: 4 }}>
           {[w.duration, w.grade, w.year].map((part, i) => (
@@ -210,15 +212,19 @@ function EnsembleCard({ w, isMobile }: { w: ScoreWork; isMobile: boolean }) {
 function EnsembleGrid({ works, isMobile }: { works: ScoreWork[]; isMobile: boolean }) {
   // Three or more cards spread edge to edge; fewer are centered as a group, so a row with one
   // card (only Joy to the World, 2026-12-19) doesn’t leave it stranded at the left edge.
-  const few = works.length < 3;
+  // Tablets (769-1023px) get two per row, centered: three made the columns so narrow that long
+  // titles shrank below 14px (Cooper, 2026-12-26).
+  const isTablet = useIsMobile(1023) && !isMobile;
+  const perRow = isTablet ? 2 : 3;
+  const few = works.length < perRow;
   return (
     <FadeUp delay={0}>
     <div style={{
       display: "grid",
       // Desktop: three fixed-ish columns spread edge to edge of the row (first at the left
       // edge, last at the right edge, middle centered). Columns shrink on narrower screens.
-      gridTemplateColumns: isMobile ? "1fr" : `repeat(${few ? works.length : 3}, minmax(0, 340px))`,
-      justifyContent: isMobile ? undefined : few ? "center" : "space-between",
+      gridTemplateColumns: isMobile ? "1fr" : `repeat(${few ? works.length : perRow}, minmax(0, 340px))`,
+      justifyContent: isMobile ? undefined : few || isTablet ? "center" : "space-between",
       gap: isMobile ? 32 : 40,
       maxWidth: isMobile ? 420 : undefined,
       margin: isMobile ? "0 auto" : 0,

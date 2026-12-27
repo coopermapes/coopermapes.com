@@ -10,8 +10,7 @@
 //     save as public/portfolio/images/<name>.jpg, and set `image`, `width`, `height` to match.
 //  2. Required fields: slug (lowercase letters/digits only, e.g. "silentnight"), category,
 //     title, ensemble, duration ("3m" or "30s"), grade ("Grade 3.5"), year, includesParts.
-//  3. Long titles: if any word is wider than ~9em of Alfa Slab One, set `titleLines` and
-//     `titleFitEm` (see the Improvisation entry) or the heading overflows its column.
+//  3. Long titles: nothing to do. Titles shrink to stay on one line (lib/fitTitle.ts).
 //  4. Recording (optional): MP3 into public/portfolio/audio/, set `audio` ({ src, length "m:ss" }),
 //     then run `python scripts/make-peaks.py` from site/.
 //  5. Perusal score (optional): from site/ run
@@ -41,10 +40,8 @@ export type ScoreWork = {
   hidden?: boolean;
   title: string;
   // Optional fixed line breaks for the work page heading (the grid card still uses `title`).
-  // titleFitEm = width of the widest of those lines in em of Alfa Slab One (measured in the
-  // browser with canvas measureText); the heading shrinks so that line fits its column.
+  // Only for a title far too long for one line; the heading shrinks to fit the widest of them.
   titleLines?: string[];
-  titleFitEm?: number;
   ensemble: string;
   duration: string;          // "3m" = minutes, "30s" = seconds (Cooper, 2026-12-22: 30" read as minutes).
                              // Hidden pieces still use the old 3' style; convert when un-hiding.
@@ -99,7 +96,6 @@ export const SCORE_WORKS: ScoreWork[] = [
     hidden: true,
     title: "Improvisation for Solo Piano: Book I",
     titleLines: ["Improvisation", "for Solo Piano:", "Book I"], // keeps "Solo Piano" together
-    titleFitEm: 9.75, // "FOR SOLO PIANO:" measures 9.677em
     ensemble: "Solo Piano",
     duration: "6'-10'",
     grade: "Grade 2-5",
@@ -153,6 +149,60 @@ export const SCORE_WORKS: ScoreWork[] = [
 
   // ── Arrangements ──
   {
+    slug: "war",
+    category: "arrangement",
+    hidden: true,              // score unfinished; everything below is a placeholder (2026-12-26)
+    title: "WAR",
+    ensemble: "Marching Band",
+    duration: "1m",            // PLACEHOLDER, score unfinished (Cooper, 2026-12-26): 24 bars of 4/4 at 96 bpm = 60s, from Documents/MuseScore4/Scores/WAR.mscz (2026-12-24)
+    grade: "Grade 5",
+    year: "2026",
+    // From Desktop/War Cover.png (1545x1999), resized.
+    image: "/portfolio/images/war-title.jpg",
+    width: 1200,
+    height: 1553,
+    includesParts: true,
+    arrangeMe: {},             // PLACEHOLDER: add `url` (Sheet Music Plus page) once listed; shows Inquire until then
+    original: "War by the Hypnotic Brass Ensemble", // Cooper, 2026-12-26; same wording as the score's subtitle
+    // PLACEHOLDER: page 1 of 4 of the unfinished score (WAR.mscz, 2026-12-24 save). Remake from the final PDF before pushing.
+    perusal: [{ src: "/works/war/perusal-1-479e529e.jpg", width: 1650, height: 1275 }],
+    // No audio yet: waiting on a recording.
+    // PLACEHOLDER, score unfinished: recheck against the final score. From the staves (WAR.mscz). No bari sax or percussion part.
+    instrumentation: [
+      "Piccolo, Clarinet 1/2",
+      "Alto Sax, Tenor Sax",
+      "Trumpet 1/2/3, Mellophone",
+      "Trombone 1/2, Tbn. 3/Euph, Tuba",
+    ],
+  },
+  {
+    slug: "land",                     // short for "Land of a Thousand Dances" (Cooper, 2026-12-26); image folder keeps the old name
+    category: "arrangement",
+    title: "Land of a Thousand Dances",
+    ensemble: "Marching Band",
+    duration: "40s",           // 26 bars at 160 bpm = 39s
+    grade: "Grade 4",
+    year: "2026",
+    // From Arranging Master Folder/Cover Art/Land of a Thousand Dances Cover Cover Art.png (1545x1999), resized.
+    image: "/portfolio/images/landofathousanddances-title.jpg",
+    width: 1200,
+    height: 1553,
+    includesParts: true,
+    arrangeMe: { url: "https://www.sheetmusicplus.com/en/product/land-of-a-thousand-dances-24149534.html" },
+    original: "by Chris Kenner", // same as the cover; the title is already the heading. Confirmed by Cooper 2026-12-24
+    // Page 1 of 4, from Stands Tunes/Land of a Thousand Dances/Final with Wordmark/DIRECTORS SCORE (2026-12-26, final).
+    perusal: [{ src: "/works/landofathousanddances/perusal-1-f0afa102.jpg", width: 1650, height: 1275 }],
+    // From Desktop/Land YouTube/Land of a Thousand UPDATED AUDIO.mp3 (Cooper, 2026-12-26; same as the YouTube video), 0.5s of opening silence left, 5% volume off; 41.6s.
+    audio: { src: "/portfolio/audio/land-of-a-thousand-dances.mp3", length: "0:41" },
+    // From the score's staves. No percussion part.
+    instrumentation: [
+      "Flute, Clarinet 1/2, Bass Clarinet",
+      "Alto Sax, Tenor Sax, Bari Sax",
+      "Trumpet 1/2/3, Mellophone",
+      "Trombone 1/2, Tbn. 3/Euph, Tuba",
+    ],
+  },
+  {
     slug: "hey",
     category: "arrangement",
     title: "HEY!",
@@ -160,8 +210,8 @@ export const SCORE_WORKS: ScoreWork[] = [
     duration: "30s",           // 18 bars at 144 bpm = 30s; the recording rings out past that
     grade: "Grade 4",
     year: "2026",
-    // From Desktop/Hey Cover Art.png (1545x1999), resized.
-    image: "/portfolio/images/hey-title.jpg",
+    // From Arranging Master Folder/Cover Art/Hey! Cover Art.png (1545x1999), resized. v2 = "Cover Art ©" line.
+    image: "/portfolio/images/hey-title-v2.jpg",
     width: 1200,
     height: 1553,
     includesParts: true,
@@ -170,8 +220,8 @@ export const SCORE_WORKS: ScoreWork[] = [
     commission: "Commissioned by the University\u00a0of\u00a0Memphis Mighty\u00a0Sound of the South, 2026.", // from the score
     // Page 1 of 3, from "DIRECTORS SCORE - Hey!.pdf" (publisher notice corrected).
     perusal: [{ src: "/works/hey/perusal-1-5fe3ff21.jpg", width: 1650, height: 1275 }],
-    // From Desktop/Composition Files/Hey - Stands Tune ed..mp3, minus 1.5s of opening silence and 5% volume; 31.7s.
-    audio: { src: "/portfolio/audio/hey.mp3", length: "0:32" },
+    // From Desktop/Composition Files/Hey - Stands Tune ed..mp3, minus 2s of opening silence (0.5s left) and 5% volume; 31.1s.
+    audio: { src: "/portfolio/audio/hey.mp3", length: "0:31" },
     // From the score's staves. No percussion or bari sax part.
     instrumentation: [
       "Piccolo, Clarinet",

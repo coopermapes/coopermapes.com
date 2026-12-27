@@ -3,6 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { CaretLeft, CaretRight } from "@phosphor-icons/react";
+import { fitTitle } from "../lib/fitTitle";
 
 const useIsoLayoutEffect =
   typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
@@ -409,8 +410,9 @@ export function CoverflowCarousel({
             alignItems: "center",
             padding: "0 24px",
             textAlign: "center",
+            containerType: "inline-size", // for fitTitle below
           }}>
-            <p style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: "clamp(22px,2.8vw,32px)", textTransform: "uppercase", letterSpacing: "0", color: "#111111", margin: 0 }}>
+            <p style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: fitTitle("clamp(22px,2.8vw,32px)", active.title), whiteSpace: "nowrap", textTransform: "uppercase", letterSpacing: "0", color: "#111111", margin: 0 }}>
               {active.title}
             </p>
             {active.subtitle && (

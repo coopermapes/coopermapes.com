@@ -9,6 +9,7 @@ import { FadeUp } from "./FadeUp";
 import { InlineLink } from "./InlineLink";
 import { SignupForm } from "./SignupForm";
 import { AudioPlayer } from "./AudioPlayer";
+import { fitTitle } from "../lib/fitTitle";
 import { getScoreWork, isOnSale, isScoreOnlyOnSale, type ScoreWork } from "../lib/scoreWorks";
 
 // One page per concert/chamber/solo piece (coopermapes.com/<slug>), opened from the title-page grid
@@ -292,15 +293,10 @@ function Meta({ w }: { w: ScoreWork }) {
   );
 }
 
-// Title size: the normal clamp, but for works with `titleFitEm`, never wider than the column.
-// The column is a size container, so 100cqi = its width; dividing by the widest line's width
-// in em gives the largest font size at which that line still fits. (Improvisation needed it:
-// "FOR SOLO PIANO:" is 9.68em, and even "IMPROVISATION" alone, 9.37em = 562px at 60px,
-// overflowed the 539px column at 1440px.) A future title with a word wider than ~9em
-// at 60px should get a titleFitEm too.
+// Title size: the normal clamp, shrunk when needed so the title stays on one line (lib/fitTitle.ts).
+// `titleLines` pieces keep their fixed breaks; the widest line decides the size.
 function titleFontSize(w: ScoreWork, isMobile: boolean) {
-  const base = isMobile ? "clamp(32px,9vw,44px)" : "clamp(40px,4.4vw,60px)";
-  return w.titleFitEm ? `min(${base}, calc(100cqi / ${w.titleFitEm}))` : base;
+  return fitTitle(isMobile ? "clamp(32px,9vw,44px)" : "clamp(40px,4.4vw,60px)", ...(w.titleLines ?? [w.title]));
 }
 
 const sectionHeading: React.CSSProperties = {
@@ -373,7 +369,7 @@ export default function WorkDetail({ slug }: { slug: string }) {
 
           {/* Essentials + purchase */}
           <FadeUp delay={350} onMount style={{ flex: 1, minWidth: 0, containerType: "inline-size" }}>
-            <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: titleFontSize(w, isMobile), lineHeight: 1.02, letterSpacing: "0", textTransform: "uppercase", color: "#111111", margin: 0, textAlign: mobileAlign }}>
+            <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: titleFontSize(w, isMobile), whiteSpace: "nowrap", lineHeight: 1.02, letterSpacing: "0", textTransform: "uppercase", color: "#111111", margin: 0, textAlign: mobileAlign }}>
               {w.titleLines ? w.titleLines.map((line, i) => <span key={i}>{i > 0 && <br />}{line}</span>) : w.title}
             </h1>
             <div style={{ fontFamily: "var(--font-body)", fontSize: 20, fontWeight: 600, color: "#111111", marginTop: 16, textAlign: mobileAlign }}>{w.ensemble}</div>
@@ -448,7 +444,8 @@ export default function WorkDetail({ slug }: { slug: string }) {
                   </>
                 ) : w.arrangeMe ? (
                   // No invoice line: ArrangeMe's license doesn't let Cooper sell these directly.
-                  <>{w.arrangeMe.url ? "Licensed through ArrangeMe, sold on Sheet Music Plus." : "The sheet music is licensed through ArrangeMe."}</>
+                  // Same line with or without a store link yet (Cooper, 2026-12-24).
+                  <>Licensed through ArrangeMe, sold on Sheet Music Plus.</>
                 ) : (
                   <>Ask about the score and parts, a perusal copy, or performance plans.</>
                 )}
