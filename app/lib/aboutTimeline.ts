@@ -1,25 +1,26 @@
 // About page timeline and photos. Text is from Cooper's notes (2026-12-28).
 // Wrap a title in *asterisks* for italics.
-export type Photo = { src: string; alt: string; w: number; h: number; phoneAfter?: string };
+export type Photo = { src: string; alt: string; w: number; h: number };
 export type TimelineYear = { year: string; entries: { month?: string; text: string }[] };
 
-// Desktop: stacked top to bottom in this order. Phones: each photo follows the year in `phoneAfter`
-// (the first photo opens the page). w/h are the file's real pixel size.
+// Desktop: stacked top to bottom in this order. Phones show only the first one, at the top of the page.
+// w/h are the file's real pixel size.
 export const PHOTOS: Photo[] = [
   { src: "/grad.jpg", alt: "Cooper Mapes with a French horn", w: 1200, h: 1600 },
-  { src: "/about-hernando-2015.jpg", alt: "Cooper Mapes with the Hernando High School band in 2015", w: 1400, h: 1867, phoneAfter: "2015" },
-  { src: "/about-concert-2015.jpg", alt: "Cooper Mapes in a tuxedo with a French horn on stage in 2015", w: 1400, h: 1867, phoneAfter: "2015" },
-  { src: "/about-ole-miss.jpg", alt: "Cooper Mapes in an Ole Miss band uniform", w: 960, h: 640, phoneAfter: "2021 – 2022" },
-  { src: "/teaching.jpg", alt: "Cooper Mapes at a marching band rehearsal", w: 1800, h: 1200, phoneAfter: "2024" },
-  { src: "/about-indianapolis-2025.jpg", alt: "Cooper Mapes and a colleague outside Lucas Oil Stadium in Indianapolis, 2025", w: 1400, h: 1050, phoneAfter: "2025" },
-  { src: "/about-headshot.jpg", alt: "Cooper Mapes in a suit and red striped tie", w: 1283, h: 1283, phoneAfter: "2026" },
+  { src: "/about-hernando-2015-v3.jpg", alt: "Cooper Mapes with the Hernando High School band in 2015", w: 1400, h: 1557 },
+  { src: "/about-concert-2015.jpg", alt: "Cooper Mapes in a tuxedo with a French horn on stage in 2015", w: 1400, h: 1867 },
+  { src: "/about-marching.jpg", alt: "Cooper Mapes playing mellophone in a marching band show", w: 1242, h: 1656 },
+  { src: "/about-ole-miss.jpg", alt: "Cooper Mapes in an Ole Miss band uniform", w: 960, h: 640 },
+  { src: "/about-indianapolis-2025.jpg", alt: "Cooper Mapes and a colleague outside Lucas Oil Stadium in Indianapolis, 2025", w: 1400, h: 1050 },
+  { src: "/teaching.jpg", alt: "Cooper Mapes at a marching band rehearsal", w: 1800, h: 1200 },
+  { src: "/about-headshot.jpg", alt: "Cooper Mapes in a suit and red striped tie", w: 1283, h: 1283 },
 ];
 
 export const YEARS: TimelineYear[] = [
   {
     year: "2013",
     entries: [
-      { month: "September", text: "My sister came home with her flute for the first time, and I asked my parents to let me join the middle school band, a year later than everyone else. So began my music journey." },
+      { month: "September", text: "Asked my parents to let me join the middle school band a year later than everyone else in my grade. So began my music journey." },
       { month: "November", text: "Downloaded MuseScore and started tinkering with notes and sounds. Something about it fascinated my 12-year-old brain." },
     ],
   },
@@ -27,8 +28,7 @@ export const YEARS: TimelineYear[] = [
   {
     year: "2015",
     entries: [
-      { month: "July", text: "Began high school marching band. I had never done something so challenging yet rewarding. Little did I know what this newfound passion would turn into." },
-      { month: "December", text: "Made top band and performed at the State Band Clinic in Natchez. I realized I had no option but to be the best at my horn." },
+      { text: "Began high school marching band. I had never done something so challenging yet rewarding. Little did I know what this newfound passion would turn into." },
     ],
   },
   { year: "2016 – 2018", entries: [{ text: "Countless first chair placements, honor bands, and new experiences. We won MHSAA State my senior year, and I had never been prouder than I was helping my peers reach that summit." }] },
@@ -51,7 +51,7 @@ export const YEARS: TimelineYear[] = [
   {
     year: "2024",
     entries: [
-      { month: "February", text: "It took one class that required writing in a DAW to learn that film scoring was not for me. Somehow, that made me want to revisit MuseScore." },
+      { month: "February", text: "It took one class that required writing in a DAW to learn that film scoring was not for me. Somehow, that made me want to revisit MuseScore and start arranging again." },
       { month: "July", text: "After three years away from the program, I messaged my old band director to ask if I could come back for the marching season." },
       { month: "September", text: "We needed a saxophone solo for the ballad. No one asked me, but I used what I knew and wrote one. One play-through and my music was in the show." },
       { month: "November", text: "One season back was all it took. At 23, I finally realized I loved education." },

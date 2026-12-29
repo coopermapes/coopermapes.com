@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { fitTitle } from "../lib/fitTitle";
@@ -8,6 +8,8 @@ import { ARRANGEMENT_WORKS, ENSEMBLE_WORKS, type ScoreWork } from "../lib/scoreW
 import { useIsMobile } from "../hooks/useIsMobile";
 import { FadeUp } from "./FadeUp";
 import PageGridPattern from "./PageGridPattern";
+import { scatterTiles } from "../lib/scatterTiles";
+import { usePanelBox } from "../hooks/usePanelBox";
 import { CoverflowCarousel } from "./CoverflowCarousel";
 import { AudioPlayer } from "./AudioPlayer";
 import { ArrowRight, Plus } from "@phosphor-icons/react";
@@ -24,10 +26,8 @@ type Work = {
   volume?: number; // playback level, 0-1 (default 1); lowers one track without editing the audio file
 };
 
-// Grey tiles for this page's background grid (column, row). Each page has its own layout.
-const PORTFOLIO_TILES: [number, number][] = [
-  [-8,1],[-7,3],[-6,0],[-5,5],[-4,2],[-3,4],[-1,5],[0,1],[2,3],[3,0],[4,4],[5,2],[6,5],[7,1],[8,3],
-];
+// Grey tiles for this page's background grid. Each page has its own layout (see scatterTiles).
+const PORTFOLIO_TILES = scatterTiles(20802284);
 
 // "More about this work" panel under the Marching Band player (description + achievements).
 // Shown per work, only when it has something real to say: a written description (not
@@ -286,6 +286,9 @@ function isRefreshOfThisPage() {
 // pages' back link uses ?open=arrangements or ?open=ensemble so visitors return to the row they came from.
 export default function PortfolioSection({ initialOpen }: { initialOpen?: string } = {}) {
   const isMobile = useIsMobile();
+  const sectionRef = useRef<HTMLElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const panel = usePanelBox(sectionRef, panelRef);
   // Decided in the initializer (before the first paint, so a refresh never flashes a row open).
   // Only the instance that has an initialOpen reads the browser: that's the client-rendered one
   // from PortfolioFromLink. The Suspense-fallback copy (and the server render) skips it.
@@ -311,8 +314,8 @@ export default function PortfolioSection({ initialOpen }: { initialOpen?: string
   };
 
   return (
-    <section id="portfolio" style={{ background: "#ffffff", paddingTop: "96px", boxSizing: "border-box", minHeight: "calc(100svh - var(--footer-h, 0px) + 2px)", position: "relative", overflow: "hidden" }}>
-      {!isMobile && <PageGridPattern blocks={PORTFOLIO_TILES} />}
+    <section ref={sectionRef} id="portfolio" style={{ background: "#ffffff", paddingTop: "96px", boxSizing: "border-box", minHeight: "calc(100svh - var(--footer-h, 0px) + 2px)", position: "relative", overflow: "hidden" }}>
+      {!isMobile && <PageGridPattern blocks={PORTFOLIO_TILES} avoid={panel} />}
       <div style={{
         position: "relative",
         zIndex: 1,
@@ -357,7 +360,7 @@ export default function PortfolioSection({ initialOpen }: { initialOpen?: string
         {/* Rows fade up after the title (title 150ms, rows 350ms — same rhythm as Contact). The
             accordion redesign had dropped the fade the old carousel/player had. */}
         <FadeUp delay={350}>
-        <div style={{ background: "#FFFFFF", padding: isMobile ? 0 : "0 32px", margin: isMobile ? 0 : "0 -32px" }}>
+        <div ref={panelRef} style={{ background: "#FFFFFF", padding: isMobile ? 0 : "0 32px", margin: isMobile ? 0 : "0 -32px" }}>
           <CategoryRow id="pf-arrangements" label="Arrangements" open={openSection === "arrangements"} onToggle={() => toggle("arrangements")} isMobile={isMobile}>
             <EnsembleGrid works={ARRANGEMENT_WORKS} isMobile={isMobile} />
           </CategoryRow>

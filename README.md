@@ -8,7 +8,6 @@ Marketing and portfolio site for **Cooper Mapes** — a marching-band arranger, 
 - **TypeScript**
 - **Tailwind CSS v4** (theme tokens in `app/globals.css`; most component styling is inline)
 - **[WaveSurfer.js](https://wavesurfer.xyz)** — waveform audio player on the portfolio page
-- **[PostHog](https://posthog.com)** — privacy-conscious analytics (pageviews only; session recording disabled)
 - **[Phosphor Icons](https://phosphoricons.com)** — iconography
 - **[Formspree](https://formspree.io)** — form delivery for the contact and quote-wizard submissions
 - Deployed on **[Vercel](https://vercel.com)**
@@ -19,7 +18,7 @@ Marketing and portfolio site for **Cooper Mapes** — a marching-band arranger, 
 
 ```
 app/
-  layout.tsx              Root layout: fonts (Anton + Inter), Nav, Footer, PostHog, skip-link
+  layout.tsx              Root layout: fonts (Anton + Inter), Nav, Footer, skip-link
   page.tsx                Home route
   {services,portfolio,about,contact,terms,privacy}/page.tsx   Route wrappers + metadata
   robots.ts, sitemap.ts   SEO
@@ -36,7 +35,6 @@ app/
     EmailLink.tsx         mailto link with clipboard fallback
     GridPattern.tsx       Decorative interactive SVG background
     TermsSection.tsx, PrivacySection.tsx, LegalPage.tsx
-    PostHogProvider.tsx   Client-side analytics provider
     ui/button.tsx         CVA-based button primitive
 lib/utils.ts              cn() — clsx + tailwind-merge
 public/                   Images, audio, favicons; portfolio assets under public/portfolio/
@@ -63,14 +61,12 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Environment variables
 
-Analytics is optional — the app runs fine without it (PostHog is only initialized when a key is present). To enable it, create a `.env.local` in the project root (gitignored):
+The Projects page's Social Media row reads recent Instagram posts. Set these in `.env.local` (gitignored) and in Netlify's environment variables:
 
 ```bash
-NEXT_PUBLIC_POSTHOG_KEY=phc_your_project_key
-NEXT_PUBLIC_POSTHOG_HOST=https://us.i.posthog.com   # or https://eu.i.posthog.com
+INSTAGRAM_TOKEN=...
+INSTAGRAM_USER_ID=...
 ```
-
-For production, set the same variables in the Vercel project settings.
 
 ## Forms
 

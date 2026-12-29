@@ -31,11 +31,12 @@ function HeroButton({ href, variant, isMobile, children }: {
       onTouchEnd={() => setPressed(false)}
       onTouchCancel={() => setPressed(false)}
       style={{
-        fontFamily: "var(--font-body)", fontSize: 18, fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase",
+        fontFamily: "var(--font-body)", fontSize: isMobile ? 16 : 18, fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase",
         display: "inline-flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box",
         // Fixed 52px height (border included, via border-box) keeps the button on the 4px grid;
         // padding alone can't, because the 1.5px border adds 3px (unslop audit, 2026-12-19).
-        cursor: "pointer", lineHeight: 1, height: 52, padding: "0 20px", borderRadius: 0, textDecoration: "none", whiteSpace: "nowrap",
+        // Phones: 44px (Apple's minimum tap size) and 16px text; 52/18 outweighed the name (Cooper, 2026-12-29).
+        cursor: "pointer", lineHeight: 1, height: isMobile ? 44 : 52, padding: "0 20px", borderRadius: 0, textDecoration: "none", whiteSpace: "nowrap",
         color: filled ? "#ffffff" : BLUE,
         background: filled ? (solid && hovered ? BLUE_HOVER : BLUE) : "#ffffff",
         border: `1.5px solid ${solid && hovered ? BLUE_HOVER : BLUE}`,
@@ -59,7 +60,9 @@ export default function HomeSection() {
   // behind it and pads 96px down to center its content in the visible space between nav and footer.
   // Eyebrow sits on the body scale: 16 on phones, 20 on desktop. It used to be a fluid
   // clamp(16px,1.45vw,22px), which landed between scale steps (18.6px at 1280 wide) — unslop audit 2026-12-19.
-  const eyebrowSize = isMobile ? 16 : 20;
+  // Phones 380px wide or narrower get 14, or the roles line runs wider than the name (Cooper,
+  // 2026-12-29). The * 100 makes the clamp a switch: it is 14 or 16, never a size in between.
+  const eyebrowSize = isMobile ? "clamp(14px, calc((100vw - 380px) * 100), 16px)" : 20;
 
   return (
     <section id="home">
@@ -95,7 +98,7 @@ export default function HomeSection() {
               last thing on screen) — shortened after the unslop audit, 2026-12-19. */}
           {/* H1 */}
           <FadeUp delay={100}>
-            <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: isMobile ? "min(clamp(27px,8.64vw,54px), calc((100vw - 2 * clamp(20px,5vw,40px)) / 10.781))" : "min(clamp(43.2px,8.64vw,115.2px), calc((100vw - 2 * clamp(24px,5vw,64px)) / 10.781))", lineHeight: ".84", letterSpacing: "0", textTransform: "uppercase", color: "#111111", margin: 0 }}>
+            <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: isMobile ? "min(clamp(27px,9.6vw,60px), calc((100vw - 2 * clamp(20px,5vw,40px)) / 9.71))" : "min(clamp(43.2px,8.64vw,115.2px), calc((100vw - 2 * clamp(24px,5vw,64px)) / 10.781))", lineHeight: ".84", letterSpacing: "0", textTransform: "uppercase", color: "#111111", margin: 0 }}>
               {/* Wordmark image, sized in em off the h1's own font-size (same method as the
                   page-title logos). The small letters' caps are 607px of the 861px-tall image
                   → image is 1.1035em tall and 9.703em wide; the big C and M rise above the
@@ -103,7 +106,9 @@ export default function HomeSection() {
                   glyphs' baseline sat in this 0.84 line box, and marginBottom keeps the box
                   0.84em tall so the spacing below is unchanged. The font-size above is capped
                   so the 9.703em-wide image always fits between the hero's side padding.
-                  Sizes are 90% of the original (10% smaller than first set); 10.781 = 9.703 / 0.9. */}
+                  Sizes are 90% of the original (10% smaller than first set); 10.781 = 9.703 / 0.9.
+                  Phones go the full width between the side padding instead (9.71), so the name is
+                  wider than the roles line under it (Cooper, 2026-12-29). */}
               <Image
                 src="/name-wordmark.png"
                 alt="Cooper Mapes"
@@ -135,9 +140,10 @@ export default function HomeSection() {
             </FadeUp>
           </div>
 
-          {/* Availability (Cooper, 2026-12-15). Plain text: the Get In Touch button does the linking. */}
+          {/* Availability (Cooper, 2026-12-15). Plain text: the Get In Touch button does the linking.
+              Phones: 10px wider on each side, so it stays on two lines at 360px wide. */}
           <FadeUp delay={400} style={{ marginTop: 20 }}>
-            <p style={{ fontFamily: "var(--font-body)", fontSize: isMobile ? 18 : 20, fontWeight: 400, lineHeight: 1.5, color: "#5A5A5A", margin: 0, textWrap: "balance" as React.CSSProperties["textWrap"] }}>
+            <p style={{ fontFamily: "var(--font-body)", fontSize: isMobile ? 18 : 20, fontWeight: 400, lineHeight: 1.5, color: "#5A5A5A", margin: isMobile ? "0 -10px" : 0, textWrap: "balance" as React.CSSProperties["textWrap"] }}>
               Now accepting arrangement commissions for the fall 2027 marching season.
             </p>
           </FadeUp>

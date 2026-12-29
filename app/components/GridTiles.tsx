@@ -3,7 +3,7 @@
 import { useLayoutEffect, useState } from "react";
 
 // The grey tiles of the decorative background grid, shared by GridPattern (Home, Contact),
-// PageGridPattern (Portfolio, Projects) and AboutGridPattern. Every page draws the same grid
+// and PageGridPattern (Portfolio, Projects, About). Every page draws the same grid
 // geometry, so on a page switch only the tiles change. This crossfades them (Cooper, 2026-12-14):
 // tiles both pages share stay put, this page's new tiles fade in, and the previous page's tiles
 // that this page doesn't use are drawn once more here and fade out.
@@ -35,7 +35,8 @@ function TilePath({ tile: [x, y], className }: { tile: Tile; className?: string 
   );
 }
 
-export default function GridTiles({ blocks }: { blocks: Tile[] }) {
+// `isHidden` (optional) fades out tiles that would touch a page's white content panel.
+export default function GridTiles({ blocks, isHidden }: { blocks: Tile[]; isHidden?: (tile: Tile) => boolean }) {
   // Snapshot of the previous page's tiles, taken while that page is still on screen.
   const [previous] = useState(() => onScreen);
 
@@ -53,7 +54,10 @@ export default function GridTiles({ blocks }: { blocks: Tile[] }) {
   return (
     <>
       {blocks.map((t) => (
-        <TilePath key={keyOf(t)} tile={t} className={previous && !prevKeys.has(keyOf(t)) ? "grid-tile-in" : undefined} />
+        // The fade is on a wrapper because the crossfade animation controls the tile's own opacity.
+        <g key={keyOf(t)} style={{ opacity: isHidden?.(t) ? 0 : 1, transition: "opacity 0.3s ease" }}>
+          <TilePath tile={t} className={previous && !prevKeys.has(keyOf(t)) ? "grid-tile-in" : undefined} />
+        </g>
       ))}
       {leaving.map((t) => (
         <TilePath key={`out-${keyOf(t)}`} tile={t} className="grid-tile-out" />

@@ -1,11 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { Heart, ChatCircle, Repeat, PaperPlaneTilt } from "@phosphor-icons/react";
 import { useIsMobile } from "../hooks/useIsMobile";
 import { FadeUp } from "./FadeUp";
 import PageGridPattern from "./PageGridPattern";
+import { scatterTiles } from "../lib/scatterTiles";
+import { hyphenate, JUSTIFIED } from "../lib/hyphenate";
+import { usePanelBox } from "../hooks/usePanelBox";
 import type { Reel } from "../lib/instagram";
 
 // Matches HomeSection's solid primary CTA exactly (size, hover, touch-press).
@@ -26,8 +29,11 @@ function ProjectButton({ href, label }: { href: string; label: string }) {
         background: "#1254D9",
         color: "#fff",
         border: "1.5px solid #1254D9",
-        padding: "16px 24px",
-        fontSize: isMobile ? 18 : 16,
+        // Phones: same 44px height and 16px text as the Home hero buttons (Cooper, 2026-12-29).
+        ...(isMobile
+          ? { display: "inline-flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box", height: 44, padding: "0 20px", lineHeight: 1, whiteSpace: "nowrap" }
+          : { display: "inline-block", padding: "16px 24px" }),
+        fontSize: 16,
         fontWeight: 600,
         letterSpacing: "0.05em",
         textTransform: "uppercase",
@@ -35,7 +41,6 @@ function ProjectButton({ href, label }: { href: string; label: string }) {
         transition: "background-color .2s ease, border-color .2s ease, transform 0.1s ease, opacity 0.1s ease",
         fontFamily: "var(--font-body)",
         borderRadius: 0,
-        display: "inline-block",
         textDecoration: "none",
         transform: isMobile && pressed ? "scale(0.96)" : "scale(1)",
         opacity: isMobile && pressed ? 0.75 : 1,
@@ -59,17 +64,21 @@ function ProjectButton({ href, label }: { href: string; label: string }) {
   );
 }
 
+// Phones: 14px with side padding that shrinks with the screen, so a project's three pills stay on one line
+// (Cooper, 2026-12-29).
 function TagPill({ label }: { label: string }) {
+  const isMobile = useIsMobile();
   return (
     <span style={{
       display: "inline-block",
       background: "#EAEAEA",
       color: "#3A3A3A",
       fontFamily: "var(--font-body)",
-      fontSize: 16,
+      fontSize: isMobile ? 14 : 16,
       fontWeight: 600,
-      letterSpacing: ".2px",
-      padding: "3px 12px 5px", // text sits 1px higher: measured on screen, equal padding put the text ~0.8px low (ink gap above 10.8px vs below 9.2px)
+      letterSpacing: isMobile ? 0 : ".2px",
+      whiteSpace: "nowrap",
+      padding: isMobile ? "3px clamp(6px, calc(15vw - 47px), 12px) 5px" : "3px 12px 5px", // text sits 1px higher: measured on screen, equal padding put the text ~0.8px low (ink gap above 10.8px vs below 9.2px)
       borderRadius: 999,
     }}>
       {label}
@@ -78,11 +87,14 @@ function TagPill({ label }: { label: string }) {
 }
 
 // Short solid dash + long faint line, echoing a divider rule before the CTA.
-function DividerRule() {
+// dashRight (phones only): the dash alternates left and right from project to project, and the whole line
+// always spans the full text width, so it stays centered (Cooper, 2026-12-29). Desktop: always on the left.
+function DividerRule({ dashRight }: { dashRight: boolean }) {
+  const isMobile = useIsMobile();
   return (
-    <div style={{ display: "flex", alignItems: "center", marginTop: 28 }}>
-      <div style={{ width: 24, height: 2, background: "#111111", flexShrink: 0 }} />
-      <div style={{ flex: 1, height: 1, background: "#00000014", marginLeft: 8 }} />
+    <div data-divider="" style={{ display: "flex", flexDirection: isMobile && dashRight ? "row-reverse" : "row", alignItems: "center", gap: 8, marginTop: 28 }}>
+      <div data-dash="" style={{ width: 24, height: 2, background: "#111111", flexShrink: 0 }} />
+      <div style={{ flex: 1, height: 1, background: "#00000014" }} />
     </div>
   );
 }
@@ -111,6 +123,8 @@ function ProjectMedia({ children, lift }: { children: React.ReactNode; lift?: bo
 
 // Renders at the image's own native aspect ratio (width/height passed in) —
 // no fixed box, no object-fit: cover, so nothing is ever cropped.
+// These sit below the first screen: they load with the page (eager, low priority) so they're ready before
+// anyone scrolls to them, and data-fade-skip keeps them from holding up the page's fade.
 function ProjectImage({ src, alt, width, height }: { src: string; alt: string; width: number; height: number }) {
   return (
     <Image
@@ -119,6 +133,9 @@ function ProjectImage({ src, alt, width, height }: { src: string; alt: string; w
       width={width}
       height={height}
       sizes="(max-width: 768px) 100vw, 600px"
+      loading="eager"
+      fetchPriority="low"
+      data-fade-skip=""
       style={{ width: "100%", height: "auto", display: "block" }}
     />
   );
@@ -234,17 +251,18 @@ type Project = {
   buttonHref: string;
   media: React.ReactNode;
   lift?: boolean; // image projects: frame lifts on hover (desktop)
+  tightText?: boolean; // phones: description letters 0.2px closer, to fit a hyphenated word on a loose line
   bare?: boolean; // render media without the shared bordered frame (the reels cards frame themselves)
 };
 
-// Grey tiles for this page's background grid (column, row). Each page has its own layout.
-const PROJECTS_TILES: [number, number][] = [
-  [-7,0],[-4,0],[0,0],[7,0],[-5,2],[-2,3],[-1,1],[2,2],[5,1],[6,3],
-  [-6,4],[1,4],[8,4],[-3,5],[3,5],[-7,6],[-1,7],[4,7],[7,8],[-4,9],[2,10],[-6,11],[5,12],
-];
+// Grey tiles for this page's background grid. Each page has its own layout (see scatterTiles).
+const PROJECTS_TILES = scatterTiles(20588038);
 
 export default function ProjectsSection({ reels = [] }: { reels?: Reel[] }) {
   const isMobile = useIsMobile();
+  const sectionRef = useRef<HTMLElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const panel = usePanelBox(sectionRef, panelRef);
 
   const projects: Project[] = [
     {
@@ -301,6 +319,7 @@ export default function ProjectsSection({ reels = [] }: { reels?: Reel[] }) {
     {
       number: "04",
       lift: true,
+      tightText: true, // fits "train-" at 390px (Cooper, 2026-12-29)
       title: "Theoretically 01",
       description:
         "An ear-training game I built to test my own aural skills. The site models late-'90s music software. There are three modes: chord trainer, note guesser, and rhythm identifier.",
@@ -335,8 +354,8 @@ export default function ProjectsSection({ reels = [] }: { reels?: Reel[] }) {
   const allProjects: Project[] = reelsProject ? [reelsProject, ...projects] : projects;
 
   return (
-    <section id="projects" style={{ background: "#ffffff", paddingTop: "96px", position: "relative", overflow: "hidden" }}>
-      {!isMobile && <PageGridPattern blocks={PROJECTS_TILES} />}
+    <section ref={sectionRef} id="projects" style={{ background: "#ffffff", paddingTop: "96px", position: "relative", overflow: "hidden" }}>
+      {!isMobile && <PageGridPattern blocks={PROJECTS_TILES} avoid={panel} />}
 
       {/* ── Section header ── */}
       <div style={{
@@ -348,7 +367,7 @@ export default function ProjectsSection({ reels = [] }: { reels?: Reel[] }) {
           ? "clamp(40px,9vw,64px) clamp(20px,5vw,40px) clamp(20px,5vw,36px)"
           : "clamp(64px,7vw,96px) clamp(24px,5vw,64px) clamp(24px,3vw,48px)",
       }}>
-        <FadeUp>
+        <FadeUp onMount>
           <h1 style={{
             fontFamily: "var(--font-display)",
             fontWeight: 400,
@@ -370,10 +389,10 @@ export default function ProjectsSection({ reels = [] }: { reels?: Reel[] }) {
               height={635}
               priority
               sizes="480px"
-              style={{ display: "block", height: "0.8153em", width: "auto", margin: "0.0104em 0 0.0943em" }}
+              style={{ display: "block", height: "0.8153em", width: "auto", margin: isMobile ? "0.0104em auto 0.0943em" : "0.0104em 0 0.0943em" }}
             />
           </h1>
-          <p style={{ fontSize: isMobile ? 20 : 22, lineHeight: 1.65, color: "#5A5A5A", margin: "20px 0 0", maxWidth: 620, textAlign: "left" }}>
+          <p style={{ fontSize: isMobile ? 20 : 22, lineHeight: 1.65, color: "#5A5A5A", margin: isMobile ? "20px auto 0" : "20px 0 0", maxWidth: 620, textAlign: isMobile ? "center" : "left" }}>
             All my passion projects in one place.
           </p>
         </FadeUp>
@@ -382,7 +401,7 @@ export default function ProjectsSection({ reels = [] }: { reels?: Reel[] }) {
       {/* ── Project rows ── */}
       {/* White panel behind all the project rows so the background grid doesn't run behind the
           text or screenshots. Same width as the rows (1180) so it lines up with their dividers. */}
-      <div style={{ position: "relative", zIndex: 1, maxWidth: 1180, margin: "0 auto", background: "#FFFFFF" }}>
+      <div ref={panelRef} style={{ position: "relative", zIndex: 1, maxWidth: 1180, margin: "0 auto", background: "#FFFFFF" }}>
         {allProjects.map((project, i) => (
           <div key={project.number} style={{ position: "relative", zIndex: 1 }}>
             <div style={{
@@ -404,7 +423,9 @@ export default function ProjectsSection({ reels = [] }: { reels?: Reel[] }) {
               gap: isMobile ? "clamp(24px,6vw,40px)" : "clamp(40px,5vw,72px)",
             }}>
               <div style={{ flex: isMobile ? "0 0 auto" : "1.15 1 460px", width: isMobile ? "100%" : undefined }}>
-                <FadeUp>
+                {/* Every row fades on page load, not on scroll, so whatever is on the first screen fades in
+                    and everything below is already there (Cooper, 2026-12-29). Same idea as About. */}
+                <FadeUp onMount>
                   {project.bare ? project.media : (
                     <ProjectMedia lift={project.lift}>
                       {project.media}
@@ -413,7 +434,7 @@ export default function ProjectsSection({ reels = [] }: { reels?: Reel[] }) {
                 </FadeUp>
               </div>
               <div style={{ flex: isMobile ? "0 0 auto" : "1 1 380px", width: isMobile ? "100%" : undefined }}>
-                <FadeUp delay={150}>
+                <FadeUp onMount delay={150}>
                   <h2 style={{
                     fontFamily: "var(--font-display)",
                     fontWeight: 400,
@@ -422,17 +443,22 @@ export default function ProjectsSection({ reels = [] }: { reels?: Reel[] }) {
                     letterSpacing: "0",
                     textTransform: "uppercase",
                     margin: 0,
+                    // Phones: everything on this page is centered except the description, which lines up on
+                    // both sides (Cooper, 2026-12-29). "balance" evens out the lines of a wrapped title.
+                    ...(isMobile ? { textAlign: "center", textWrap: "balance" } : {}),
                   }}>
                     {project.title}
                   </h2>
-                  <p style={{ fontSize: 18, lineHeight: 1.65, color: "#3A3A3A", margin: "20px 0 0", maxWidth: 430, textAlign: "left" }}>
-                    {project.description}
+                  <p style={{ fontSize: 18, lineHeight: 1.65, color: "#3A3A3A", margin: isMobile ? "20px auto 0" : "20px 0 0", maxWidth: 430, ...(isMobile ? JUSTIFIED : { textAlign: "left" }), letterSpacing: isMobile && project.tightText ? "-0.2px" : undefined }}>
+                    {isMobile ? hyphenate(project.description) : project.description}
                   </p>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 20 }}>
+                  <div data-tags="" style={{ display: "flex", flexWrap: "wrap", gap: isMobile ? 6 : 8, marginTop: 20, justifyContent: isMobile ? "center" : undefined }}>
                     {project.tags.map((tag) => <TagPill key={tag} label={tag} />)}
                   </div>
-                  <DividerRule />
-                  <div style={{ marginTop: 16 }}>
+                  <DividerRule dashRight={i % 2 === 1} />
+                  {/* Phones: the gap above the button equals the row's bottom padding, so the button sits
+                      midway between the two lines (Cooper, 2026-12-29). Change both together. */}
+                  <div data-cta="" style={{ marginTop: isMobile ? "clamp(32px,8vw,56px)" : 16, display: isMobile ? "flex" : undefined, justifyContent: "center" }}>
                     <ProjectButton href={project.buttonHref} label={project.buttonLabel} />
                   </div>
                 </FadeUp>

@@ -127,7 +127,7 @@ export default function Footer() {
       backgroundColor: "#EAEAEA",
       color: "#111111",
       padding: isMobile
-        ? "24px clamp(20px,5vw,40px) 24px"
+        ? "16px clamp(20px,5vw,40px) 16px"
         : "clamp(40px,5vw,64px) clamp(24px,5vw,64px) 32px",
       marginTop: -2,
       // Hidden until the viewport is measured so phones never paint the desktop layout first.
@@ -138,7 +138,7 @@ export default function Footer() {
         // Mobile: the artwork's ink is top-heavy (KEYNOTE is bolder than "Music Publishing", so its
         // visual centroid sits ~39% down, not 50%). Shift it down 3px for optical centering; the
         // padding/margin pair keeps the footer's total height unchanged.
-        <div style={{ display: "flex", justifyContent: "center", paddingTop: isMobile ? 3 : 0, marginBottom: isMobile ? 21 : 40 }}>
+        <div style={{ display: "flex", justifyContent: "center", paddingTop: isMobile ? 3 : 0, marginBottom: isMobile ? 12 : 40 }}>
           {logo}
         </div>
       )}
@@ -156,16 +156,16 @@ export default function Footer() {
         flexWrap: "wrap",
         alignItems: "center",
         justifyContent: "space-between",
-        gap: 16,
+        gap: isMobile ? 8 : 16,
         borderTop: "1px solid #DBDBDB",
-        paddingTop: isMobile ? 16 : 24,
+        paddingTop: isMobile ? 10 : 24,
       }}>
         <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", alignItems: "center", width: isMobile ? "100%" : undefined }}>
           <span style={{
             fontFamily: "var(--font-body)",
             fontSize: isMobile ? 14 : 16,
             fontWeight: 500,
-            letterSpacing: "0.05em", lineHeight: 1.5,
+            letterSpacing: "0.05em", lineHeight: isMobile ? 1.4 : 1.5,
             textTransform: "uppercase",
             color: "#5A5A5A",
             width: isMobile ? "100%" : undefined,
