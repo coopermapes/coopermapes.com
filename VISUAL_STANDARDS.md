@@ -30,7 +30,7 @@ Min 14, max 24, even numbers only, max four sizes. Currently:
 | Tier | Size | Used for |
 |---|---|---|
 | Subheader | `22px` | Page intros (Projects, Contact) |
-| Default | `20px` | Main paragraphs (About bio), nav links, Home roles line (eyebrow) |
+| Default | `20px` | Main paragraphs (About timeline; its Full Bio is 18, phones 18/16), nav links, Home roles line (eyebrow) |
 | Secondary | `18px` | Project descriptions, form labels and inputs, not-found body, Home CTA |
 | Tertiary | `16px` | Buttons, tag pills, captions, meta, audio player, footer |
 
@@ -41,9 +41,9 @@ Decided 2026-11-16. On mobile (`isMobile`, ≤768px) body text uses only 16 / 18
 
 | Tier | Size | Used for (mobile) |
 |---|---|---|
-| Primary | `20px` | About bio, Projects intro and Contact intro (were 22 — drop to 20), Contact sub-copy |
+| Primary | `20px` | About intro, Projects intro and Contact intro (were 22 — drop to 20), Contact sub-copy |
 | Secondary | `18px` | Project descriptions, form labels/inputs, **all primary buttons** (Home CTA, Projects "Try The Tool", Contact "Send Message"), not-found body |
-| Tertiary | `16px` | Tag pills, captions, carousel meta, audio player, About hover label, "(required)", error text, Home eyebrow (fixed 16 on mobile, not fluid) |
+| Tertiary | `16px` | Tag pills, captions, carousel meta, audio player, About Full Bio and timeline months, "(required)", error text, Home eyebrow (fixed 16 on mobile, not fluid) |
 
 **Mobile footer exception: `14px`** for the copyright/tagline and the email (still within the 14px minimum). Desktop footer stays 16px.
 
@@ -57,7 +57,7 @@ Display text (Alfa Slab One) keeps its fluid sizes on mobile and is outside the 
 | Hero h1 (Home wordmark) | Logo image | `clamp(43.2px, 8.64vw, 115.2px)` | — | — |
 | Carousel titles | Alfa Slab One | `clamp(22px, 2.8vw, 32px)` | 400 | `#111111` |
 | Eyebrow / section label | Piazzolla | `20px` (mobile `16px`) | 500 | `#111111` (Home roles line; was blue until 2026-12-19) |
-| Body copy | Piazzolla | `20px` (About), `18px` (descriptions) | 400 | `#3A3A3A` (reading grey, see §2 Text) |
+| Body copy | Piazzolla | `20px` (About timeline), `18px` (descriptions, About Full Bio) | 400 | `#3A3A3A` (reading grey, see §2 Text) |
 | Nav links | Piazzolla | `20px`, `44px` gap | 500 | `#111111` |
 | Buttons | Piazzolla | `16px` (Home CTA `18px`) | 600 | `#FFFFFF` |
 | Form labels (Contact) | Piazzolla | `18px` | 600 | `#111111` |
@@ -113,7 +113,6 @@ Not for text (they fail AA on white):
 | `#DBDBDB` | Card and service block borders |
 | `#ECECEC` | Subtle inner row borders, table rows |
 | `#CECECE` | Form input borders (default) |
-| `#E3E3E3` | About section internal borders |
 | `#242424` | Dividers on dark (`#020202`) background |
 | `#2E2E2E` | Button borders on dark background |
 
@@ -252,9 +251,7 @@ feel of the fade are made in that one file.
   then waits `delay` ms. Hero items are already in view so they start immediately; stagger via `delay`.
 - `onMount` starts the fade on page load instead of on scroll (still honors `delay` and the image wait).
   Use it only for content that must arrive with the page but sits too low to pass the threshold. Current
-  uses (added 2026-11-28): the first About bio paragraph on mobile (below the photo, at ~711px on an 844px
-  screen), and on desktop all four About paragraphs + the logo row, so they play as one 150ms stagger
-  instead of the below-the-fold ones arriving late and separately on scroll.
+  use: the About page, which is one single fade on load with no scroll reveals (Cooper, 2026-12-28).
 - **Waits for the images inside it to be loaded and decoded** before fading (capped at 1.2s). This is what
   stops hand-made PNG logos and photos popping in half-way through a fade. Image loading runs alongside
   `delay`, so the fade starts at max(delay, image-ready). Put `data-fade-skip` on an `<img>` that should
@@ -314,8 +311,7 @@ Not currently applied anywhere in the live site (Portfolio and Home's dark panel
 - **Page-title logos** (`public/projects-logo.png`, `selected-works-logo.png`, `about-logo.png`, `name-wordmark.png`, `contact-logo.png`): PNGs cropped to the ink bounding box and rendered with `next/image` inside the h1. Height is set in `em` off the h1 font-size so the cap height matches Alfa Slab One (cap height = 0.778em): image height = (image px height ÷ cap-letter px height) × 0.778em. Top/bottom margins in `em` reproduce the old text line box so content below doesn't shift. Set `maxWidth: "none"` on any logo wider than its container — Tailwind preflight's `img { max-width: 100% }` otherwise squashes fixed-height images. Fit caps use `min(clamp(...), calc((100vw - 2 * gutter) / <logo width in em>))` on the h1 font-size so they never overflow on phones.
 - Photo panels use `image-slot` web component for drag-and-drop replacement
 - Portfolio carousel cards: square (`aspect-ratio: 1/1`), `clamp(220px, 28vw, 340px)` wide (`CoverflowCarousel.tsx`)
-- About photo: `flex: 0 0 35%` of the row, `object-position: 60% 22%`
-- School/affiliation logos: `height: 175px; width: auto`
+- About photos (2026-12-28): a stack flush to the left edge, `min(43vw, 584px)` wide, 16px gaps, running to the footer. Photos grow up to 1.25x taller (sides trimmed) to match the text; below about 1280px the last one sticks instead. If the timeline length changes much, re-tune `PHOTO_COLUMN` in `AboutSection.tsx`
 - Nav logo: CM key mark (`/website-logo.png`), `50px` tall desktop / `36px` mobile, inside the fixed `96px` header
 - Footer logo: Keynote Music Publishing (`/keynote-publishing-v2.png`), `234px` wide desktop / `180px` mobile. The PNG is the supplied "New Keynote for Website.png" **unedited** (white keyhole — do not make it transparent), cropped to the logo + 2px right pad so it is 3862×918 with 3824×898 of ink. **Rename the file (v3, …) whenever its contents change** — Next's optimized-image URL otherwise stays identical and browsers/CDN keep serving the old picture.
 - **Mobile footer** (≤768px): centered copyright, no `|` divider, tagline ("Arranger · Composer · Educator") on its own line; 14px text; spacing 24px top → logo → 21px → divider → 18px → text → ~20px → icons/email → 24px bottom. The logo is nudged down 3px (`paddingTop: 3` / `marginBottom: 21`) because its ink is top-heavy (visual centroid ~39% down).
