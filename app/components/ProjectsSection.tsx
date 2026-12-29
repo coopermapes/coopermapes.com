@@ -205,9 +205,11 @@ function ReelCard({ reel, isMobile }: { reel: Reel; isMobile: boolean }) {
                   <PaperPlaneTilt size={20} weight="fill" aria-hidden /> {reel.sends.toLocaleString("en-US")}
                 </span>
               </div>
+              {/* Fixed timezone: the server runs on UTC, so a visitor's own timezone could give a different day
+                  than the page was built with, which React reports as an error (2026-12-29). */}
               {reel.timestamp && (
                 <div style={{ marginTop: 8, color: "rgba(255,255,255,0.7)" }}>
-                  {new Date(reel.timestamp).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                  {new Date(reel.timestamp).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/Chicago" })}
                 </div>
               )}
             </div>
