@@ -191,7 +191,7 @@ export const SCORE_WORKS: ScoreWork[] = [
     arrangeMe: { url: "https://www.sheetmusicplus.com/en/product/land-of-a-thousand-dances-24149534.html" },
     original: "by Chris Kenner", // same as the cover; the title is already the heading. Confirmed by Cooper 2026-12-24
     // Page 1 of 4, from Stands Tunes/Land of a Thousand Dances/Final with Wordmark/DIRECTORS SCORE (2026-12-30, final).
-    perusal: [{ src: "/works/landofathousanddances/perusal-1-505a5786.jpg", width: 1650, height: 1275 }],
+    perusal: [{ src: "/works/landofathousanddances/perusal-1-c06808d1.jpg", width: 1650, height: 1275 }],
     // From Desktop/Land YouTube/Land of a Thousand UPDATED AUDIO.mp3 (Cooper, 2026-12-26; same as the YouTube video), 0.5s of opening silence left, 5% volume off; 41.6s.
     audio: { src: "/portfolio/audio/land-of-a-thousand-dances.mp3", length: "0:41" },
     // From the score's staves. No percussion part.
