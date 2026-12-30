@@ -219,7 +219,7 @@ export const SCORE_WORKS: ScoreWork[] = [
     original: "TGIF by GloRilla", // same wording as the cover (Cooper, 2026-12-22)
     commission: "Commissioned by the University\u00a0of\u00a0Memphis Mighty\u00a0Sound of the South, 2026.", // from the score
     // Page 1 of 3, from "DIRECTORS SCORE - Hey!.pdf" (publisher notice corrected).
-    perusal: [{ src: "/works/hey/perusal-1-5fe3ff21.jpg", width: 1650, height: 1275 }],
+    perusal: [{ src: "/works/hey/perusal-1-e4fe63ad.jpg", width: 1650, height: 1275 }],
     // From Desktop/Composition Files/Hey - Stands Tune ed..mp3, minus 2s of opening silence (0.5s left) and 5% volume; 31.1s.
     audio: { src: "/portfolio/audio/hey.mp3", length: "0:31" },
     // From the score's staves. No percussion or bari sax part.
