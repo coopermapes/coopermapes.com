@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, CaretLeft, CaretRight, Plus, X } from "@phosphor-icons/react";
-import { useIsMobile } from "../hooks/useIsMobile";
+import { useIsMobile, useIsTablet } from "../hooks/useIsMobile";
 import { usePanelBox } from "../hooks/usePanelBox";
 import { scatterTiles } from "../lib/scatterTiles";
 import { FadeUp } from "./FadeUp";
@@ -405,6 +405,7 @@ function Instrumentation({ items }: { items: string[] }) {
 // Arrangements and Ensemble/Chamber/Solo pieces.
 function CatalogWorkPage({ w }: { w: ScoreWork }) {
   const isMobile = useIsMobile();
+  const isTablet = useIsTablet();
   const [viewerOpen, setViewerOpen] = useState(false);
   const closeViewer = () => setViewerOpen(false);
   const [imgHover, setImgHover] = useState(false);
@@ -422,8 +423,10 @@ function CatalogWorkPage({ w }: { w: ScoreWork }) {
   const lifted = !isMobile && hasPerusal && imgHover;
 
   return (
-    <section style={{ background: "#FFFFFF", minHeight: "calc(100vh - 96px)" }}>
-      <div style={{ maxWidth: 1180, margin: "0 auto", padding: isMobile ? `32px ${GUTTER} 64px` : `48px ${GUTTER} 96px` }}>
+    // Tablet: page + footer fill one screen together (96px is the page wrapper's nav space). The desktop value fills
+    // the screen before the footer starts, which left ~460px of white under the content on an upright iPad.
+    <section style={{ background: "#FFFFFF", minHeight: isTablet ? "calc(100svh - 96px - var(--footer-h, 0px) + 2px)" : "calc(100vh - 96px)" }}>
+      <div style={{ maxWidth: 1180, margin: "0 auto", padding: isMobile ? `32px ${GUTTER} 64px` : `48px ${GUTTER} ${isTablet ? 64 : 96}px` }}>
         <FadeUp delay={150} onMount>
           <BackLink w={w} />
         </FadeUp>

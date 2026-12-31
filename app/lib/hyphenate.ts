@@ -21,6 +21,8 @@ const WORD_BREAKS = [
   "sax-o-phone", "bal-lad", "fi-nal-ly", "re-al-ized", "Fin-ished", "an-oth-er", "An-oth-er", "Su-per",
   "per-formed", "whirl-wind", "cym-bals", "in-door", "lead-er-ship", "amaz-ing", "re-al-ly", "work-ing", "ca-reer",
   "fu-ture", "sec-ond",
+  // Places (people's names still never break)
+  "In-di-an-ap-o-lis", "Mis-sis-sippi", "Ten-nes-see", "In-di-ana", "Her-nan-do",
   // Projects page
   "vid-e-os", "fa-vor-ite", "pro-duc-tions", "tran-scribed", "an-a-lyzed", "an-no-tat-ed", "dis-cov-er", "in-ter-ac-tive",
   "tun-ing", "in-to-na-tion", "ad-just-ments", "di-a-ton-ic", "Di-rec-tors", "ex-act-ly", "rel-a-tive", "tem-per-a-ment",
@@ -37,7 +39,9 @@ const BREAKS = new Map(WORD_BREAKS.map((w) => [
 BREAKS.set("trainer", `train${SOFT_HYPHEN}er`);
 
 // The last word never breaks, so a paragraph can't end on a scrap like "lege."
-export const hyphenate = (text: string) => text.replace(/[A-Za-z]+(?=[^A-Za-z]+[A-Za-z])/g, (w) => BREAKS.get(w) ?? w);
+// `more`: the paragraph carries on after this piece (an italic title or a link follows), so its last word may break too.
+export const hyphenate = (text: string, more = false) =>
+  text.replace(more ? /[A-Za-z]+/g : /[A-Za-z]+(?=[^A-Za-z]+[A-Za-z])/g, (w) => BREAKS.get(w) ?? w);
 
 // Text lines up on both sides (Cooper, 2026-12-29: bio, timeline, and Projects on phones). Long words may break with a hyphen
 // where WORD_BREAKS allows, so the gaps between words stay small.

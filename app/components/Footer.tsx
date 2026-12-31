@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useLayoutEffect } from "react";
-import { useIsMobileReady } from "../hooks/useIsMobile";
+import { useIsMobileReady, useIsTablet } from "../hooks/useIsMobile";
 import Image from "next/image";
 import EmailLink from "./EmailLink";
 import { CONTACT_EMAIL } from "../lib/contact";
@@ -59,7 +59,7 @@ const SOCIAL = [
 const LINK_COLOR = "#5A5A5A";
 const LINK_HOVER = "#1254D9";
 
-function SocialLink({ href, label, icon }: { href: string; label: string; icon: React.ReactNode }) {
+function SocialLink({ href, label, icon, tapPadding = 0 }: { href: string; label: string; icon: React.ReactNode; tapPadding?: number }) {
   const [hov, setHov] = useState(false);
   return (
     <a
@@ -69,7 +69,7 @@ function SocialLink({ href, label, icon }: { href: string; label: string; icon: 
       aria-label={label}
       onMouseEnter={() => setHov(true)}
       onMouseLeave={() => setHov(false)}
-      style={{ color: hov ? LINK_HOVER : LINK_COLOR, transition: "color .2s ease", display: "flex", alignItems: "center" }}
+      style={{ color: hov ? LINK_HOVER : LINK_COLOR, transition: "color .2s ease", display: "flex", alignItems: "center", padding: tapPadding }}
     >
       {icon}
     </a>
@@ -110,15 +110,19 @@ export default function Footer() {
     ro.observe(footer);
     return () => { ro.disconnect(); root.style.removeProperty("--footer-h"); };
   }, []);
-  const inline = !isMobile && wide;
+  // Tablet: everything centered in one stack, upright and sideways. Upright, the two groups (949px)
+  // don't fit side by side and wrapped to the left under a centered logo. Sideways, the inline row
+  // needs about 1344px to keep the copyright on one line and the biggest iPad has about 1250px.
+  const stacked = useIsTablet();
+  const inline = !isMobile && !stacked && wide;
   const logo = (
     <Image
       src="/keynote-publishing-v2.png"
       alt="Keynote Music Publishing"
       width={3862}
       height={918}
-      sizes="234px"
-      style={{ width: isMobile ? 180 : 234, height: "auto", display: "block" }}
+      sizes={stacked ? "280px" : "234px"}
+      style={{ width: isMobile ? 180 : stacked ? 280 : 234, height: "auto", display: "block" }}
     />
   );
 
@@ -149,6 +153,13 @@ export default function Footer() {
         gridTemplateColumns: "1fr auto 1fr",
         alignItems: "center",
         gap: 16,
+        borderTop: "1px solid #DBDBDB",
+        paddingTop: 24,
+      } : stacked ? {
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        gap: 4,
         borderTop: "1px solid #DBDBDB",
         paddingTop: 24,
       } : {
@@ -186,11 +197,13 @@ export default function Footer() {
 
         {inline && logo}
 
-        <div style={{ display: "flex", gap: isMobile ? 0 : 16, alignItems: "center", width: isMobile ? "100%" : undefined, justifyContent: isMobile ? "space-between" : undefined, justifySelf: inline ? "end" : undefined }}>
+        {/* Stacked tablet: icons get 12px of padding (44px tap areas). The negative margins cancel the
+            outer padding so the visible row is truly centered and the footer isn't taller below it. */}
+        <div style={{ display: "flex", gap: isMobile || stacked ? 0 : 16, margin: stacked ? "0 0 -12px -12px" : undefined, alignItems: "center", width: isMobile ? "100%" : undefined, justifyContent: isMobile ? "space-between" : undefined, justifySelf: inline ? "end" : undefined }}>
           {SOCIAL.map(s => (
-            <SocialLink key={s.key} href={s.href} label={s.label} icon={s.icon} />
+            <SocialLink key={s.key} href={s.href} label={s.label} icon={s.icon} tapPadding={stacked ? 12 : 0} />
           ))}
-          <span style={{ color: "#B5B5B5" }}>|</span>
+          <span style={{ color: "#B5B5B5", margin: stacked ? "0 16px 0 4px" : undefined }}>|</span>
           <EmailLink
             color={LINK_COLOR}
             hoverColor={LINK_HOVER}

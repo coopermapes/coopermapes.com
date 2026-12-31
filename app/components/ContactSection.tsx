@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { Envelope, ArrowRight } from "@phosphor-icons/react";
 import GridPattern from "./GridPattern";
-import { useIsMobile } from "../hooks/useIsMobile";
+import { useIsMobile, useIsTablet } from "../hooks/useIsMobile";
 import { FadeUp } from "./FadeUp";
 
 const FORMSPREE_ENDPOINT = "https://formspree.io/f/xaeoqdzn";
@@ -72,6 +72,7 @@ Purchase order number (if any):
 
 export default function ContactSection({ initialTopic, initialWork }: { initialTopic?: string; initialWork?: string } = {}) {
   const isMobile = useIsMobile();
+  const isTablet = useIsTablet();
   const [topic, setTopic] = useState<string>(TOPICS.some((t) => t.id === initialTopic) ? initialTopic! : "general");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -107,7 +108,9 @@ export default function ContactSection({ initialTopic, initialWork }: { initialT
   return (
     // Starts at the top of the window, behind the nav, with the nav's 96px as top padding (same as
     // Home and Portfolio), so the background grid lines up with every other page.
-    <section style={{ position: "relative", overflow: "hidden", background: "#FFFFFF", paddingTop: 96, boxSizing: "border-box", minHeight: "100vh" }}>
+    // Tablet: page + footer fill one screen together, and the tighter padding below lets the form fit a 13in iPad
+    // held upright without scrolling. 100vh left ~270px empty under the form there.
+    <section style={{ position: "relative", overflow: "hidden", background: "#FFFFFF", paddingTop: 96, boxSizing: "border-box", minHeight: isTablet ? "calc(100svh - var(--footer-h, 0px) + 2px)" : "100vh" }}>
       {!isMobile && <GridPattern interactive={false} />}
 
       <div style={{
@@ -117,6 +120,8 @@ export default function ContactSection({ initialTopic, initialWork }: { initialT
         margin: "0 auto",
         padding: isMobile
           ? "clamp(48px,12vw,64px) clamp(20px,5vw,40px)"
+          : isTablet
+          ? "56px clamp(24px,5vw,64px) 48px"
           : "clamp(72px,9vw,112px) clamp(24px,5vw,64px)",
       }}>
         <FadeUp delay={150}>

@@ -6,8 +6,7 @@ import { useSyncExternalStore } from "react";
 // hydration pass, where the viewport is unknown).
 const UNKNOWN = 2;
 
-function makeStore(breakpoint: number) {
-  const query = `(max-width: ${breakpoint}px)`;
+function makeStore(query: string) {
   return {
     subscribe(onChange: () => void) {
       const mql = window.matchMedia(query);
@@ -19,10 +18,10 @@ function makeStore(breakpoint: number) {
   };
 }
 
-const stores = new Map<number, ReturnType<typeof makeStore>>();
-function storeFor(breakpoint: number) {
-  let s = stores.get(breakpoint);
-  if (!s) { s = makeStore(breakpoint); stores.set(breakpoint, s); }
+const stores = new Map<string, ReturnType<typeof makeStore>>();
+function storeFor(query: string) {
+  let s = stores.get(query);
+  if (!s) { s = makeStore(query); stores.set(query, s); }
   return s;
 }
 
@@ -32,7 +31,7 @@ function storeFor(breakpoint: number) {
 // (Nav, Footer) hides itself while !ready so the first thing a visitor sees is the correct
 // layout, never the desktop one.
 export function useIsMobileReady(breakpoint = 768): { isMobile: boolean; ready: boolean } {
-  const store = storeFor(breakpoint);
+  const store = storeFor(`(max-width: ${breakpoint}px)`);
   const v = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot);
   return { isMobile: v === 1, ready: v !== UNKNOWN };
 }
@@ -40,4 +39,13 @@ export function useIsMobileReady(breakpoint = 768): { isMobile: boolean; ready: 
 // SSR-safe: false on the server and during hydration, then the real value.
 export function useIsMobile(breakpoint = 768): boolean {
   return useIsMobileReady(breakpoint).isMobile;
+}
+
+// Tablet = wider than the phone layout AND touch-only. Width alone can't tell a sideways iPad
+// (1366px) from a laptop. An iPad with a trackpad attached may report a pointer and count as desktop.
+// SSR-safe: false on the server and during hydration, then the real value.
+const TABLET = "(min-width: 769px) and (hover: none) and (pointer: coarse)";
+export function useIsTablet(): boolean {
+  const store = storeFor(TABLET);
+  return useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot) === 1;
 }
