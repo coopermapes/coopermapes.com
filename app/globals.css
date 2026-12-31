@@ -59,6 +59,11 @@ input[type="radio"] {
 [data-pb-short="true"] .pb-label-full { display: none; }
 [data-pb-short="true"] .pb-label-short { display: inline; }
 
+/* Mailing list pop-up after a free download (DownloadSignup.tsx) */
+.signup-popup::backdrop { background: rgba(2, 2, 2, 0.6); }
+.signup-popup[open], .signup-popup[open]::backdrop { animation: signup-popup-in 0.2s ease; }
+@keyframes signup-popup-in { from { opacity: 0; } }
+
 /* Skip-to-content link — visually hidden, appears on keyboard focus */
 .skip-link {
   position: absolute;

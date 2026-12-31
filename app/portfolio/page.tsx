@@ -1,40 +1,47 @@
 import { Suspense } from "react";
 import PortfolioSection from "../components/PortfolioSection";
 import PortfolioFromLink from "../components/PortfolioFromLink";
+import { WORKS } from "../lib/portfolioWorks";
+import { VISIBLE_WORKS, isArranged } from "../lib/scoreWorks";
 
 export const metadata = {
   title: "Arranging Portfolio",
   description:
-    "Selected marching band, drum corps, indoor winds, and brass ensemble arrangements by Cooper Mapes, with audio samples, including BOA Regional and MHSAA State performances.",
+    "Marching band, drum corps, and brass ensemble arrangements by Cooper Mapes, with audio samples, including BOA Regional and MHSAA State performances.",
   alternates: { canonical: "/portfolio" },
 };
 
-// Mirror of the public works in PortfolioSection's WORKS array (locked
-// "Coming Soon" entry excluded). If a work is added/renamed there, update it
-// here too — this list is what search engines and AI systems read.
+// What search engines and AI systems read. Built from the same data as the page, so a piece that is
+// added, renamed, hidden or launched changes here too.
+const SITE = "https://coopermapes.com";
+const oneLine = (text: string) => text.replace(/\s+/g, " ");
+const LISTED_WORKS = [
+  ...VISIBLE_WORKS.map((w) => ({
+    name: w.title,
+    description: oneLine([
+      `${w.ensemble} ${isArranged(w) ? "arrangement" : "work"}, ${w.year}.`,
+      w.original && `${w.original[0].toUpperCase()}${w.original.slice(1)}.`,
+      w.commission && `${w.commission}.`,
+    ].filter(Boolean).join(" ")),
+    genre: w.ensemble,
+    url: `${SITE}/${w.slug}`,
+  })),
+  ...WORKS.map((w) => ({
+    name: w.title,
+    description: w.searchText ?? `${w.type}, ${w.year}.`,
+    genre: w.type,
+    url: undefined, // no page of its own; JSON.stringify drops this
+  })),
+];
+
 const WORKS_JSONLD = {
   "@context": "https://schema.org",
   "@type": "ItemList",
   name: "Arranging portfolio of Cooper Mapes",
-  itemListElement: [
-    { name: "Escher Sketch", description: "Marching band show for Olive Branch HS, 2025. Performed at BOA Regional and MHSAA State 2025." },
-    { name: "In Calm and Storm", description: "For drum corps." },
-    { name: "Ramayana", description: "For drum corps. Percussion by Simon Edwards." },
-    { name: "Amazing Grace", description: "For brass ensemble, Hernando HS, 2024." },
-    { name: "Gospel", description: "Flow Chorale, Olive Branch HS, 2025." },
-    { name: "Horkstow Grange", description: "Flow Chorale, Olive Branch HS, 2026." },
-    { name: "Jurassic Park", description: "Flow Chorale arrangement." },
-    { name: "Joy to the World", description: "Parade tune arrangement." },
-  ].map((work, i) => ({
+  itemListElement: LISTED_WORKS.map((work, i) => ({
     "@type": "ListItem",
     position: i + 1,
-    item: {
-      "@type": "CreativeWork",
-      name: work.name,
-      description: work.description,
-      creator: { "@id": "https://coopermapes.com/#person" },
-      genre: "Marching band arrangement",
-    },
+    item: { "@type": "CreativeWork", ...work, creator: { "@id": `${SITE}/#person` } },
   })),
 };
 

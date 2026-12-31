@@ -1,5 +1,5 @@
 // Grey tiles for the background grid, scattered down the whole page so they never run out on scroll
-// (Cooper, 2026-12-29). Used by About, Projects and Portfolio, each with its own seed so no two pages match.
+// (Cooper, 2026-12-29). Used by About, Projects, Portfolio and the As Seen Online pages, each with its own seed so no two pages match.
 // A seed always gives the same layout: it looks random, but it is identical on the server, in the browser
 // and on every visit. A random seed can still form visible lines or bare stretches, so each page's seed was
 // picked by a script that checked the tiles you can see at common window widths. Don't swap one without looking.

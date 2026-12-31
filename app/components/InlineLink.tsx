@@ -12,6 +12,7 @@ export function InlineLink({ href, children }: { href: string; children: React.R
   return (
     <Link
       href={href}
+      {...(href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })} // other sites open in a new tab
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocus={() => setHovered(true)}

@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { fitTitle } from "../lib/fitTitle";
-import { ARRANGEMENT_WORKS, ENSEMBLE_WORKS, type ScoreWork } from "../lib/scoreWorks";
+import { ARRANGEMENT_WORKS, ENSEMBLE_WORKS, ONLINE_WORKS, type ScoreWork } from "../lib/scoreWorks";
+import { PLACEHOLDER_DESCRIPTION, WORKS, type Work } from "../lib/portfolioWorks";
 import { useIsMobile } from "../hooks/useIsMobile";
 import { FadeUp } from "./FadeUp";
 import PageGridPattern from "./PageGridPattern";
@@ -13,18 +14,6 @@ import { usePanelBox } from "../hooks/usePanelBox";
 import { CoverflowCarousel } from "./CoverflowCarousel";
 import { AudioPlayer } from "./AudioPlayer";
 import { ArrowRight, Plus } from "@phosphor-icons/react";
-
-// ── Works data ────────────────────────────────────────────────────────────────
-// Filler until Cooper writes each piece's description (edit the `description` field per work).
-const PLACEHOLDER_DESCRIPTION =
-  "Placeholder description. A short paragraph about this piece will go here: what inspired it, how it was written, and what to listen for.";
-
-// `achievements` is optional: list each award as one string and it shows under the description.
-type Work = {
-  slot: string; title: string; type: string; year: string; length: string;
-  image: string; audio: string; posY: number; description: string; achievements?: string[];
-  volume?: number; // playback level, 0-1 (default 1); lowers one track without editing the audio file
-};
 
 // Grey tiles for this page's background grid. Each page has its own layout (see scatterTiles).
 const PORTFOLIO_TILES = scatterTiles(20802284);
@@ -36,19 +25,6 @@ const PORTFOLIO_TILES = scatterTiles(20802284);
 const hasRealDescription = (w: Work) => w.description !== PLACEHOLDER_DESCRIPTION;
 const hasAchievements = (w: Work) => !!w.achievements && w.achievements.length > 0;
 const hasWorkDetails = (w: Work) => hasRealDescription(w) || hasAchievements(w);
-
-const WORKS: Work[] = [
-  { slot: "pf-spire",     title: "Eternal Spire",     type: "Marching Band",  year: "2026", length: "7:03", image: "/portfolio/images/pf-spire.jpeg",     audio: "/portfolio/audio/eternal-spire.mp3",    posY: 50, description: PLACEHOLDER_DESCRIPTION, achievements: ["Grand Champion - MHSAA 6A State Championship", "Grand Champion - Mississippi Invitational Marching Classic","All Superior Ratings - MHSAA State Evaluations", "Participant - BOA Middle Tennessee Regional"] },
-  { slot: "pf-escher",    title: "Escher Sketch",     type: "Marching Band",  year: "2025", length: "6:21", image: "/portfolio/images/pf-escher.jpeg",    audio: "/portfolio/audio/escher-sketch.mp3",    posY: 2 , description: PLACEHOLDER_DESCRIPTION, achievements: ["Finalist - BOA Memphis Regional", "2nd Place - MHSAA State Championship", "2nd Place - ICC Tomahawk Marching Band Championship", "All Superior Ratings - MHSAA State Evaluations"] },
-  { slot: "pf-calmstorm", title: "In Calm and Storm", type: "Drum Corps",     year: "2026", length: "3:33", image: "/portfolio/images/pf-calmstorm.jpeg", audio: "/portfolio/audio/in-calm-and-storm.mp3", posY: 50, description: PLACEHOLDER_DESCRIPTION },
-  { slot: "pf-ramayana",  title: "Ramayana",          type: "Drum Corps",     year: "2025", length: "2:00", image: "/portfolio/images/pf-ramayana.jpeg",  audio: "/portfolio/audio/ramayana.mp3",          posY: 16, description: PLACEHOLDER_DESCRIPTION },
-  { slot: "pf-grace",     title: "Amazing Grace",     type: "Brass Ensemble", year: "2024", length: "1:51", image: "/portfolio/images/pf-grace.jpeg",     audio: "/portfolio/audio/amazing-grace.mp3",    posY: 50, description: PLACEHOLDER_DESCRIPTION },
-  { slot: "pf-gospel",    title: "Gospel",            type: "Flow Chorale",   year: "2025", length: "0:44", image: "/portfolio/images/pf-gospel.jpeg",    audio: "/portfolio/audio/gospel.mp3",            posY: 50, description: PLACEHOLDER_DESCRIPTION },
-  { slot: "pf-horkstow",  title: "Horkstow Grange",   type: "Flow Chorale",   year: "2026", length: "0:37", image: "/portfolio/images/pf-horkstow.jpeg",  audio: "/portfolio/audio/horkstow-grange.mp3",  posY: 50, description: PLACEHOLDER_DESCRIPTION },
-  { slot: "pf-jurassic",  title: "Jurassic Park",     type: "Flow Chorale",   year: "2026", length: "1:20", image: "/portfolio/images/pf-jurassic.jpeg",  audio: "/portfolio/audio/jurassic-park.mp3",    posY: 48, description: PLACEHOLDER_DESCRIPTION },
-  { slot: "pf-partys-over", title: "When the Party's Over", type: "Marching Band", year: "2026", length: "2:00", image: "/portfolio/images/pf-partys-over.jpg", audio: "/portfolio/audio/when-the-partys-over.mp3", posY: 75, description: PLACEHOLDER_DESCRIPTION },
-  { slot: "pf-awakening",   title: "The Awakening",          type: "Drum Corps", year: "2026", length: "0:54", image: "/portfolio/images/pf-awakening.jpg",   audio: "/portfolio/audio/awakening.mp3",          posY: 50, description: PLACEHOLDER_DESCRIPTION, volume: 0.95 },
-];
 
 // ── Player: carousel + audio + "More about this work" ────────────────────────
 // Mounted only while its section is open, so WaveSurfer is created on open and
@@ -155,7 +131,7 @@ function WorksPlayer({ works }: { works: Work[] }) {
   );
 }
 
-// ── Title-page grid (Arrangements row and Ensemble/Chamber/Solo row) ──────────
+// ── Title-page grid (Arrangements, Ensemble/Chamber/Solo and As Seen Online rows)
 // The pieces live in app/lib/scoreWorks.ts (shared with the /<slug> work pages); each
 // work's `category` decides which row lists it. Each card links to its work page.
 
@@ -163,30 +139,32 @@ function WorksPlayer({ works }: { works: Work[] }) {
 function EnsembleCard({ w, isMobile }: { w: ScoreWork; isMobile: boolean }) {
   const [hovered, setHovered] = useState(false);
   const lifted = !isMobile && hovered;
+  const wide = w.category === "online"; // landscape covers: bigger cards, two per row (Cooper, 2026-12-30)
   return (
     <Link href={`/${w.slug}`} style={{ display: "block", color: "inherit", textDecoration: "none" }}>
     <figure style={{ margin: 0 }} onMouseEnter={isMobile ? undefined : () => setHovered(true)} onMouseLeave={isMobile ? undefined : () => setHovered(false)}>
       {/* Fixed portrait-shaped box (letter ratio) with the page centered inside it, so portrait
           and landscape title pages share one caption line. The border is on the box, not the
-          image, so a landscape page sits inside a portrait-shaped frame like the others. */}
+          image, so a landscape page sits inside a portrait-shaped frame like the others.
+          As Seen Online covers are all landscape video thumbnails, so that row uses a 16:9 frame. */}
       {/* Phones: 64% wide and centered, the same size as the cover on the work page itself, so a
           row with one card doesn't fill a whole screen (Cooper, 2026-12-07). */}
-      <div style={{ width: isMobile ? "64%" : undefined, margin: isMobile ? "0 auto" : undefined, aspectRatio: "1200 / 1553", display: "flex", alignItems: "center", justifyContent: "center", border: `1px solid ${lifted ? "#BCBCBC" : "#DBDBDB"}`, boxSizing: "border-box", transition: "transform .2s ease, box-shadow .2s ease, border-color .2s ease", transform: lifted ? "translateY(-4px)" : "none", boxShadow: lifted ? "0 10px 24px rgba(0,0,0,0.10)" : "0 0 0 rgba(0,0,0,0)" }}>
+      <div style={{ width: isMobile && !wide ? "64%" : undefined, margin: isMobile ? "0 auto" : undefined, aspectRatio: wide ? "16 / 9" : "1200 / 1553", display: "flex", alignItems: "center", justifyContent: "center", border: `1px solid ${lifted ? "#BCBCBC" : "#DBDBDB"}`, boxSizing: "border-box", transition: "transform .2s ease, box-shadow .2s ease, border-color .2s ease", transform: lifted ? "translateY(-4px)" : "none", boxShadow: lifted ? "0 10px 24px rgba(0,0,0,0.10)" : "0 0 0 rgba(0,0,0,0)" }}>
         <Image
           src={w.image}
           alt={`${w.title} title page`}
           width={w.width}
           height={w.height}
-          sizes="(max-width: 768px) 64vw, 340px"
+          sizes={wide ? "(max-width: 768px) 100vw, 580px" : "(max-width: 768px) 64vw, 340px"}
           style={{ display: "block", width: "100%", height: "auto" }}
         />
       </div>
       <figcaption style={{ marginTop: 16, textAlign: "center", containerType: "inline-size" }}>
         {/* One line always (fitTitle). The line height is fixed so a shrunk title keeps the text below level with the other cards. */}
-        <div style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: fitTitle(isMobile ? "22px" : "26px", w.title), whiteSpace: "nowrap", lineHeight: isMobile ? "24px" : "28px", letterSpacing: "0", textTransform: "uppercase", color: "#111111" }}>{w.title}</div>
+        <div style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: fitTitle(isMobile ? "22px" : wide ? "34px" : "26px", w.title), whiteSpace: "nowrap", lineHeight: isMobile ? "24px" : wide ? "36px" : "28px", letterSpacing: "0", textTransform: "uppercase", color: "#111111" }}>{w.title}</div>
         <div style={{ fontFamily: "var(--font-body)", fontSize: 18, fontWeight: 600, color: "#111111", marginTop: 8 }}>{w.ensemble}</div>
         <div style={{ fontFamily: "var(--font-body)", fontSize: 18, color: "#5A5A5A", marginTop: 4 }}>
-          {[w.duration, w.grade, w.year].map((part, i) => (
+          {[w.duration, w.grade, w.year].filter(Boolean).map((part, i) => (
             <span key={i}>
               {i > 0 && <span style={{ color: "#B5B5B5", margin: "0 8px" }}>|</span>}
               {part}
@@ -198,7 +176,7 @@ function EnsembleCard({ w, isMobile }: { w: ScoreWork; isMobile: boolean }) {
             box, which sits above the middle of the lowercase letters (measured in the browser). */}
         {isMobile && (
           <div style={{ display: "inline-flex", alignItems: "center", gap: 8, marginTop: 12, fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 600, color: "#1254D9" }}>
-            {w.audio ? "View score & audio" : "View score"} <ArrowRight size={16} weight="bold" aria-hidden style={{ position: "relative", top: "0.175em" }} />
+            {wide ? "Download parts" : w.audio ? "View score & audio" : "View score"} <ArrowRight size={16} weight="bold" aria-hidden style={{ position: "relative", top: "0.175em" }} />
           </div>
         )}
       </figcaption>
@@ -209,13 +187,14 @@ function EnsembleCard({ w, isMobile }: { w: ScoreWork; isMobile: boolean }) {
 
 // Fades up when its row opens, the same shared <FadeUp> as the Marching Band carousel (it waits for
 // the title-page images, so the cards never fade in empty). Before 2026-12-14 the grid just popped in.
-function EnsembleGrid({ works, isMobile }: { works: ScoreWork[]; isMobile: boolean }) {
+// `wide` (As Seen Online): two large landscape cards per row instead of three.
+function EnsembleGrid({ works, isMobile, wide = false }: { works: ScoreWork[]; isMobile: boolean; wide?: boolean }) {
   // Three or more cards spread edge to edge; fewer are centered as a group, so a row with one
   // card (only Joy to the World, 2026-12-19) doesn’t leave it stranded at the left edge.
   // Tablets (769-1023px) get two per row, centered: three made the columns so narrow that long
   // titles shrank below 14px (Cooper, 2026-12-26).
   const isTablet = useIsMobile(1023) && !isMobile;
-  const perRow = isTablet ? 2 : 3;
+  const perRow = isTablet || wide ? 2 : 3;
   const few = works.length < perRow;
   return (
     <FadeUp delay={0}>
@@ -223,7 +202,7 @@ function EnsembleGrid({ works, isMobile }: { works: ScoreWork[]; isMobile: boole
       display: "grid",
       // Desktop: three fixed-ish columns spread edge to edge of the row (first at the left
       // edge, last at the right edge, middle centered). Columns shrink on narrower screens.
-      gridTemplateColumns: isMobile ? "1fr" : `repeat(${few ? works.length : perRow}, minmax(0, 340px))`,
+      gridTemplateColumns: isMobile ? "1fr" : `repeat(${few ? works.length : perRow}, minmax(0, ${wide ? 580 : 340}px))`,
       justifyContent: isMobile ? undefined : few || isTablet ? "center" : "space-between",
       gap: isMobile ? 32 : 40,
       maxWidth: isMobile ? 420 : undefined,
@@ -268,8 +247,8 @@ function CategoryRow({ id, label, open, onToggle, isMobile, mobileFontSize, chil
 // ── Page ──────────────────────────────────────────────────────────────────────
 const MARCHING_BAND_WORKS = WORKS; // all current works; move pieces to an ensemble list later
 
-type Section = "arrangements" | "marching" | "ensemble";
-const isSection = (v: string | null | undefined): v is Section => v === "arrangements" || v === "marching" || v === "ensemble";
+type Section = "arrangements" | "marching" | "ensemble" | "online";
+const isSection = (v: string | null | undefined): v is Section => v === "arrangements" || v === "marching" || v === "ensemble" || v === "online";
 
 // A browser refresh of /portfolio starts with every row closed (Cooper, 2026-12-03), even though
 // the open row is kept in the address. Only the first Portfolio mount after a full page load can
@@ -282,8 +261,8 @@ function isRefreshOfThisPage() {
   return nav?.type === "reload" && nav.name === window.location.href;
 }
 
-// `initialOpen` comes from ?open=arrangements|marching|ensemble (see PortfolioFromLink). The work
-// pages' back link uses ?open=arrangements or ?open=ensemble so visitors return to the row they came from.
+// `initialOpen` comes from ?open=arrangements|marching|ensemble|online (see PortfolioFromLink). The work
+// pages' back link uses it too (WorkDetail.tsx), so visitors return to the row they came from.
 export default function PortfolioSection({ initialOpen }: { initialOpen?: string } = {}) {
   const isMobile = useIsMobile();
   const sectionRef = useRef<HTMLElement>(null);
@@ -354,7 +333,7 @@ export default function PortfolioSection({ initialOpen }: { initialOpen?: string
           </FadeUp>
         </div>
 
-        {/* White panel behind the three rows (and whatever opens inside them) so the background grid
+        {/* White panel behind the rows (and whatever opens inside them) so the background grid
             doesn't run behind the text. It grows as a row expands and reaches 32px past the
             divider lines on each side, so the lines don't sit on the panel's edge. */}
         {/* Rows fade up after the title (title 150ms, rows 350ms — same rhythm as Contact). The
@@ -364,6 +343,12 @@ export default function PortfolioSection({ initialOpen }: { initialOpen?: string
           <CategoryRow id="pf-arrangements" label="Arrangements" open={openSection === "arrangements"} onToggle={() => toggle("arrangements")} isMobile={isMobile}>
             <EnsembleGrid works={ARRANGEMENT_WORKS} isMobile={isMobile} />
           </CategoryRow>
+          {/* Scores made for social media, free to download (Cooper, 2026-12-30). Also hidden while empty. */}
+          {ONLINE_WORKS.length > 0 && (
+            <CategoryRow id="pf-online" label="As Seen Online" open={openSection === "online"} onToggle={() => toggle("online")} isMobile={isMobile}>
+              <EnsembleGrid works={ONLINE_WORKS} isMobile={isMobile} wide />
+            </CategoryRow>
+          )}
           <CategoryRow id="pf-marching" label="Marching Band" open={openSection === "marching"} onToggle={() => toggle("marching")} isMobile={isMobile}>
             <div style={{ paddingBottom: 40 }}>
               <WorksPlayer works={MARCHING_BAND_WORKS} />

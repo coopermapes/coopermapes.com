@@ -45,6 +45,8 @@ Decided 2026-11-16. On mobile (`isMobile`, ≤768px) body text uses only 16 / 18
 | Secondary | `18px` | Project descriptions, form labels/inputs, **all primary buttons** (Home CTA, Projects "Try The Tool", Contact "Send Message"), not-found body |
 | Tertiary | `16px` | Tag pills, captions, carousel meta, audio player, About Full Bio and timeline months, "(required)", error text, Home eyebrow (fixed 16 on mobile, not fluid) |
 
+**Commission plaque (work pages): `18px`, mobile `14px`**, weight 500, white on `#111111`, attached to the bottom of the cover with no line between them (Cooper, 2026-12-30). Two lines on desktop; more on phones, where the cover is ~220px wide.
+
 **Mobile Projects tag pills: `14px`**, so three fit on one line (Cooper, 2026-12-29).
 
 **Mobile footer exception: `14px`** for the copyright/tagline and the email (still within the 14px minimum). Desktop footer stays 16px.

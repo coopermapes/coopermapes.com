@@ -24,6 +24,8 @@ const nextConfig: NextConfig = {
       { source: "/works/joy-to-the-world", destination: "/joytotheworld", permanent: true },
       // Renamed to /land 2026-12-26; also catches anyone who types the full title.
       { source: "/landofathousanddances", destination: "/land", permanent: true },
+      // Same for The Awakening, once its page is showing.
+      ...(VISIBLE_WORKS.some((w) => w.slug === "awakening") ? [{ source: "/theawakening", destination: "/awakening", permanent: true }] : []),
     ];
   },
   // Instagram viewers type these addresses by hand, so "/JoyToTheWorld" has to work too. The page

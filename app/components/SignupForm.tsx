@@ -13,9 +13,20 @@ import { useState } from "react";
 // The form's "I'm not a robot" block was removed in MailerLite: with it on, this request would be rejected.
 export const MAILERLITE_FORM_ACTION = "https://assets.mailerlite.com/jsonp/2854033/forms/206231851205920142/subscribe";
 
+// Remembered in this browser so the download pop-up (DownloadSignup.tsx) stops asking people already on the
+// list. Storage can be blocked (private browsing); then the pop-up simply asks again.
+const SIGNED_UP_KEY = "cm-signed-up";
+export function hasSignedUp() {
+  try { return localStorage.getItem(SIGNED_UP_KEY) === "1"; } catch { return false; }
+}
+function rememberSignup() {
+  try { localStorage.setItem(SIGNED_UP_KEY, "1"); } catch {}
+}
+
 type Status = "idle" | "sending" | "done" | "error";
 
-export function SignupForm({ isMobile, id = "signup" }: { isMobile: boolean; id?: string }) {
+// `bare` drops the top line and spacing, for use inside the pop-up.
+export function SignupForm({ isMobile, id = "signup", bare = false }: { isMobile: boolean; id?: string; bare?: boolean }) {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [hovered, setHovered] = useState(false);
@@ -35,7 +46,9 @@ export function SignupForm({ isMobile, id = "signup" }: { isMobile: boolean; id?
     try {
       const res = await fetch(MAILERLITE_FORM_ACTION, { method: "POST", body });
       const data = await res.json().catch(() => null);
-      setStatus(res.ok && data?.success === true ? "done" : "error");
+      const ok = res.ok && data?.success === true;
+      if (ok) rememberSignup();
+      setStatus(ok ? "done" : "error");
     } catch {
       setStatus("error");
     }
@@ -44,7 +57,7 @@ export function SignupForm({ isMobile, id = "signup" }: { isMobile: boolean; id?
   const text: React.CSSProperties = { fontFamily: "var(--font-body)", fontSize: 16, lineHeight: 1.7, color: "#5A5A5A", margin: 0 };
 
   return (
-    <div style={{ marginTop: 32, paddingTop: 24, borderTop: "1px solid #DBDBDB" }}>
+    <div style={bare ? undefined : { marginTop: 32, paddingTop: 24, borderTop: "1px solid #DBDBDB" }}>
       <label htmlFor={`${id}-email`} style={{ display: "block", fontFamily: "var(--font-body)", fontSize: 18, fontWeight: 600, color: "#111111" }}>
         Be the first to hear my new works
       </label>

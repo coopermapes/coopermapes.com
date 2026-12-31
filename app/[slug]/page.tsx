@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import WorkDetail from "../components/WorkDetail";
-import { VISIBLE_WORKS, getScoreWork } from "../lib/scoreWorks";
+import { VISIBLE_WORKS, getScoreWork, isArranged } from "../lib/scoreWorks";
 
 // One static page per visible piece, straight off the site root (coopermapes.com/joytotheworld):
 // short enough to say in an Instagram video (Cooper, 2026-12-07). The fixed pages (/about,
@@ -17,9 +17,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const w = getScoreWork(slug);
   if (!w) return {};
+  // As Seen Online: say what people search for ("free ... sheet music").
+  const free = w.category === "online";
   return {
-    title: `${w.title} (${w.ensemble})`,
-    description: `${w.title}${w.original ? ` (${w.original})` : ""} for ${w.ensemble.toLowerCase()}${w.category === "arrangement" ? ", arranged by" : " by"} Cooper Mapes. ${w.grade}, ${w.duration.replace(/(\d)(?:m\b|')/g, "$1 min").replace(/(\d)s\b/g, "$1 sec")}, ${w.year}. Published by Keynote Music Publishing.`,
+    title: free ? `${w.title}: Free Score & Parts (${w.ensemble})` : `${w.title} (${w.ensemble})`,
+    description: `${free ? "Free sheet music: PDF score and parts. " : ""}${w.title}${w.original ? ` (${w.original})` : ""} for ${w.ensemble.toLowerCase()}${isArranged(w) ? ", arranged by" : " by"} Cooper Mapes. ${w.grade ? `${w.grade}, ` : ""}${w.duration.replace(/(\d)(?:m\b|')/g, "$1 min").replace(/(\d)s\b/g, "$1 sec")}, ${w.year}. Published by Keynote Music Publishing.`,
     alternates: { canonical: `/${w.slug}` },
   };
 }

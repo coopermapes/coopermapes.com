@@ -1,5 +1,5 @@
 // Static (non-interactive) version of the decorative grid, with the grey tiles supplied by the page.
-// Each page passes its own `blocks` ([column, row] pairs) so no two pages share the same tile layout.
+// Used by Portfolio, Projects, About and the As Seen Online pages. Each page passes its own `blocks` ([column, row] pairs) so no two pages share the same tile layout.
 // Tiles are drawn by GridTiles (shared, crossfades them on page switch). PATTERN_PATH is a copy of
 // the one in GridPattern.tsx.
 

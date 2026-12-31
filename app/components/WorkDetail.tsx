@@ -1,16 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, CaretLeft, CaretRight, Plus, X } from "@phosphor-icons/react";
 import { useIsMobile } from "../hooks/useIsMobile";
+import { usePanelBox } from "../hooks/usePanelBox";
+import { scatterTiles } from "../lib/scatterTiles";
 import { FadeUp } from "./FadeUp";
+import PageGridPattern from "./PageGridPattern";
 import { InlineLink } from "./InlineLink";
 import { SignupForm } from "./SignupForm";
+import { DownloadPicker } from "./DownloadSignup";
 import { AudioPlayer } from "./AudioPlayer";
 import { fitTitle } from "../lib/fitTitle";
-import { getScoreWork, isOnSale, isScoreOnlyOnSale, type ScoreWork } from "../lib/scoreWorks";
+import { getScoreWork, isArranged, isOnSale, isScoreOnlyOnSale, type ScoreWork } from "../lib/scoreWorks";
 
 // One page per concert/chamber/solo piece (coopermapes.com/<slug>), opened from the title-page grid
 // on /portfolio. Layout agreed 2026-11-29: title page left, essentials + purchase right,
@@ -279,11 +283,14 @@ function Dropdown({ id, label, children }: { id: string; label: string; children
   );
 }
 
+// The /portfolio row each category belongs to, for the back link.
+const PORTFOLIO_ROW: Record<ScoreWork["category"], string> = { arrangement: "arrangements", ensemble: "ensemble", online: "online" };
+
 // ── Page ──────────────────────────────────────────────────────────────────────
 function Meta({ w }: { w: ScoreWork }) {
   return (
     <>
-      {[w.duration, w.grade, w.year].map((part, i) => (
+      {[w.duration, w.grade, w.year].filter(Boolean).map((part, i) => (
         <span key={i}>
           {i > 0 && <span style={{ color: "#B5B5B5", margin: "0 8px" }}>|</span>}
           {part}
@@ -306,12 +313,103 @@ const sectionHeading: React.CSSProperties = {
 
 export default function WorkDetail({ slug }: { slug: string }) {
   const w = getScoreWork(slug)!;
+  return w.category === "online" ? <OnlineWorkPage w={w} /> : <CatalogWorkPage w={w} />;
+}
+
+// As Seen Online layout (Cooper, 2026-12-30): one centered column. Video, title, details, download. No audio
+// player, since the video already plays the piece; the mailing list is asked for in a pop-up after a download.
+// Background: same rules as /portfolio (Cooper, 2026-12-30). Grid on desktop only, a white panel reaching 32px past
+// the content, and no grey tile touching that panel. The section reaches up under the nav (the page wrapper pads
+// 96px) so the grid starts at the top of the page like every other one; the tile crossfade depends on that.
+const ONLINE_TILES = scatterTiles(10523554);
+function OnlineWorkPage({ w }: { w: ScoreWork }) {
+  const isMobile = useIsMobile();
+  const line: React.CSSProperties = { fontFamily: "var(--font-body)", fontSize: 18, fontWeight: 500, color: "#5A5A5A", marginTop: 4 };
+  const sectionRef = useRef<HTMLElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const panel = usePanelBox(sectionRef, panelRef);
+  return (
+    <section ref={sectionRef} style={{ background: "#FFFFFF", marginTop: -96, paddingTop: 96, boxSizing: "border-box", minHeight: "calc(100svh - var(--footer-h, 0px) + 2px)", position: "relative", overflow: "hidden" }}>
+      {!isMobile && <PageGridPattern blocks={ONLINE_TILES} avoid={panel} />}
+      <div style={{ position: "relative", zIndex: 1, padding: isMobile ? `32px ${GUTTER} 64px` : `16px ${GUTTER} 64px` }}>
+        <div ref={panelRef} style={{ boxSizing: "border-box", maxWidth: isMobile ? undefined : 960 + 2 * 32, margin: "0 auto", background: "#FFFFFF", padding: isMobile ? 0 : 32 }}>
+        <FadeUp delay={150} onMount>
+          <BackLink w={w} />
+        </FadeUp>
+        <FadeUp delay={250} onMount>
+          {/* Same thin frame as the videos on Projects (Cooper, 2026-12-30). It's on its own box so the video inside
+              stays exactly 16:9. */}
+          <div style={{ boxSizing: "border-box", width: "100%", maxWidth: 960, margin: isMobile ? "24px auto 0" : "32px auto 0", border: "1px solid #DBDBDB" }}>
+          <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 9", background: "#111111" }}>
+            {w.youtubeId ? (
+              <iframe
+                src={`https://www.youtube.com/embed/${w.youtubeId}?rel=0`}
+                title={`${w.title} score video`}
+                style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: 0 }}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                // YouTube refuses to play embeds that don't say which site they're on (its "Error 153").
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+              />
+            ) : (
+              <Image src={w.image} alt={`${w.title} title page`} fill priority sizes="(max-width: 768px) 100vw, 960px" style={{ objectFit: "contain", background: "#FFFFFF" }} />
+            )}
+          </div>
+          </div>
+        </FadeUp>
+        <FadeUp delay={350} onMount style={{ marginTop: isMobile ? 32 : 40, textAlign: "center", containerType: "inline-size" }}>
+          <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: titleFontSize(w, isMobile), whiteSpace: "nowrap", lineHeight: 1.02, letterSpacing: "0", textTransform: "uppercase", color: "#111111", margin: 0 }}>{w.title}</h1>
+          <div style={{ ...line, fontSize: 20, fontWeight: 600, color: "#111111", marginTop: 16 }}>{w.ensemble}</div>
+          {w.original && <div style={line}>{w.original}</div>}
+          {isArranged(w) && <div style={line}>arr. Cooper Mapes</div>}
+          <div style={{ ...line, fontWeight: 400 }}><Meta w={w} /></div>
+          <div style={{ maxWidth: 420, margin: "32px auto 0" }}>
+            <DownloadPicker w={w} isMobile={isMobile} />
+            <p style={{ fontFamily: "var(--font-body)", fontSize: 16, lineHeight: 1.7, color: "#5A5A5A", margin: "16px 0 0" }}>Free PDF download.</p>
+            {/* Cooper's wording and line breaks, 2026-12-30. Phones: 16px and 16px wider on each side, so the
+                Instagram line still fits on one line on a 360px screen. */}
+            <p style={{ fontFamily: "var(--font-body)", fontSize: isMobile ? 16 : 18, lineHeight: 1.7, color: "#3A3A3A", margin: isMobile ? "24px -16px 0" : "24px 0 0", textWrap: "balance" }}>
+              <span style={{ display: "block" }}>Record yourself playing my arrangement</span>
+              <span style={{ display: "block" }}>and tag me on Instagram <InlineLink href="https://www.instagram.com/coopermapesmusic/">@coopermapesmusic</InlineLink>.</span>
+              <span style={{ display: "block" }}>I&rsquo;d love to hear it!</span>
+            </p>
+          </div>
+        </FadeUp>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// Back to /portfolio with this work's row already open.
+function BackLink({ w }: { w: ScoreWork }) {
+  return (
+    <Link href={`/portfolio?open=${PORTFOLIO_ROW[w.category]}`} style={{ display: "inline-flex", alignItems: "center", gap: 8, fontFamily: "var(--font-body)", fontSize: 18, fontWeight: 500, color: "#5A5A5A", textDecoration: "none" }}>
+      <ArrowLeft size={18} /> Selected Works
+    </Link>
+  );
+}
+
+function Instrumentation({ items }: { items: string[] }) {
+  return (
+    <Dropdown id="work-instrumentation" label="Instrumentation">
+      {/* Bulleted, one row per instrument family (Cooper, 2026-12-07). The 22px left padding gives the
+          browser's bullet room so the text, not the bullet, lines up 22px in from the hairline. */}
+      <ul style={{ listStyle: "disc", margin: 0, padding: "0 0 16px 22px", fontFamily: "var(--font-body)", fontSize: 18, lineHeight: 1.7, color: "#3A3A3A" }}>
+        {items.map((x) => <li key={x}>{x}</li>)}
+      </ul>
+    </Dropdown>
+  );
+}
+
+// Arrangements and Ensemble/Chamber/Solo pieces.
+function CatalogWorkPage({ w }: { w: ScoreWork }) {
   const isMobile = useIsMobile();
   const [viewerOpen, setViewerOpen] = useState(false);
   const closeViewer = () => setViewerOpen(false);
   const [imgHover, setImgHover] = useState(false);
   const hasPerusal = !!w.perusal?.length;
-  const isArrangement = w.category === "arrangement";
+  const isArrangement = isArranged(w);
   // Phones center the title and details lines, like the Marching Band row on /portfolio
   // (Cooper, 2026-12-07). Controls keep their own layout: the audio player, the Instrumentation row
   // and its list, the full-width buttons, and the fine print under them (left-aligned by Cooper's
@@ -327,37 +425,54 @@ export default function WorkDetail({ slug }: { slug: string }) {
     <section style={{ background: "#FFFFFF", minHeight: "calc(100vh - 96px)" }}>
       <div style={{ maxWidth: 1180, margin: "0 auto", padding: isMobile ? `32px ${GUTTER} 64px` : `48px ${GUTTER} 96px` }}>
         <FadeUp delay={150} onMount>
-          {/* Back to /portfolio with this work's row (Arrangements or Ensemble/Chamber/Solo) already open. */}
-          <Link href={`/portfolio?open=${w.category === "arrangement" ? "arrangements" : "ensemble"}`} style={{ display: "inline-flex", alignItems: "center", gap: 8, fontFamily: "var(--font-body)", fontSize: 18, fontWeight: 500, color: "#5A5A5A", textDecoration: "none" }}>
-            <ArrowLeft size={18} /> Selected Works
-          </Link>
+          <BackLink w={w} />
         </FadeUp>
 
         <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: isMobile ? 32 : "clamp(40px,5vw,72px)", marginTop: isMobile ? 24 : 40, alignItems: isMobile ? "stretch" : "flex-start" }}>
           {/* Title page. Opens the perusal viewer when one exists. */}
           <FadeUp delay={250} onMount style={{ flex: isMobile ? undefined : "0 0 42%" }}>
-            <button
-              type="button"
-              disabled={!hasPerusal}
-              onClick={() => setViewerOpen(true)}
+            {/* Cover and commission plaque are one target: hovering or clicking either lifts both and opens the
+                preview (Cooper, 2026-12-30). This outer box listens and never moves; the inner one lifts. If the
+                box that listens also moved, a pointer on its bottom edge would make it flicker. Keyboard users
+                get the cover button, whose click bubbles up to here.
+                Mobile: 64% wide and centered, so the title, audio and buttons start ~160px sooner on
+                a phone (full width it was 443px tall and pushed the title below the fold; 2026-12-07). */}
+            <div
+              onClick={hasPerusal ? () => setViewerOpen(true) : undefined}
               onMouseEnter={isMobile ? undefined : () => setImgHover(true)}
               onMouseLeave={isMobile ? undefined : () => setImgHover(false)}
-              aria-label={hasPerusal ? `Preview the ${w.title} score` : undefined}
-              style={{
-                // Mobile: 64% wide and centered, so the title, audio and buttons start ~160px sooner on
-                // a phone (full width it was 443px tall and pushed the title below the fold; 2026-12-07).
-                display: "flex", alignItems: "center", justifyContent: "center", width: isMobile ? "64%" : "100%", margin: isMobile ? "0 auto" : undefined,
-                // The frame takes the cover's own shape (landscape covers too). It was fixed at Joy's portrait
-                // 1200/1553, which would have put a landscape cover between empty bands (2026-12-19).
-                aspectRatio: `${w.width} / ${w.height}`, padding: 0, background: "#FFFFFF",
-                border: `1px solid ${lifted ? "#BCBCBC" : "#DBDBDB"}`, cursor: hasPerusal ? "pointer" : "default",
-                transition: "transform .2s ease, box-shadow .2s ease, border-color .2s ease",
+              style={{ width: isMobile ? "64%" : "100%", margin: isMobile ? "0 auto" : undefined, cursor: hasPerusal ? "pointer" : "default" }}
+            >
+              <div style={{
+                transition: "transform .2s ease, box-shadow .2s ease",
                 transform: lifted ? "translateY(-4px)" : "none",
                 boxShadow: lifted ? "0 10px 24px rgba(0,0,0,0.10)" : "0 0 0 rgba(0,0,0,0)",
-              }}
-            >
-              <Image src={w.image} alt={`${w.title} title page`} width={w.width} height={w.height} priority sizes="(max-width: 768px) 64vw, 480px" style={{ display: "block", width: "100%", height: "auto" }} />
-            </button>
+              }}>
+                <button
+                  type="button"
+                  disabled={!hasPerusal}
+                  aria-label={hasPerusal ? `Preview the ${w.title} score` : undefined}
+                  style={{
+                    display: "flex", alignItems: "center", justifyContent: "center", width: "100%",
+                    // No fixed shape: the frame hugs the cover (landscape too). Setting the cover's ratio on this
+                    // bordered box left a sliver of white under the image, visible above the plaque (2026-12-30).
+                    padding: 0, background: "transparent",
+                    // No bottom border above a plaque, or it shows as a light line between the two.
+                    borderStyle: "solid", borderWidth: w.commission ? "1px 1px 0" : 1, borderColor: lifted ? "#BCBCBC" : "#DBDBDB", cursor: "inherit",
+                    transition: "border-color .2s ease",
+                  }}
+                >
+                  <Image src={w.image} alt={`${w.title} title page`} width={w.width} height={w.height} priority sizes="(max-width: 768px) 64vw, 480px" style={{ display: "block", width: "100%", height: "auto" }} />
+                </button>
+                {/* Commission plaque attached to the cover (Cooper, 2026-12-30). Desktop breaks the line where the
+                    text has "\n"; phones ignore that and balance the lines, since the cover is only ~220px wide there. */}
+                {w.commission && (
+                  <div style={{ background: "#111111", color: "#FFFFFF", fontFamily: "var(--font-body)", fontSize: isMobile ? 14 : 18, fontWeight: 500, lineHeight: 1.4, textAlign: "center", textWrap: "balance", whiteSpace: isMobile ? "normal" : "pre-line", padding: isMobile ? "10px 6px" : "14px 12px" }}>
+                    {w.commission}
+                  </div>
+                )}
+              </div>
+            </div>
             {hasPerusal && (
               <p style={{ fontFamily: "var(--font-body)", fontSize: 16, fontWeight: 500, color: "#5A5A5A", textAlign: "center", margin: "12px 0 0" }}>
                 <button type="button" onClick={() => setViewerOpen(true)} style={{ background: "none", border: "none", padding: 0, font: "inherit", color: "inherit", textDecoration: "underline", textUnderlineOffset: 4, cursor: "pointer" }}>
@@ -378,7 +493,6 @@ export default function WorkDetail({ slug }: { slug: string }) {
             {w.original && <div style={{ fontFamily: "var(--font-body)", fontSize: 18, fontWeight: 500, color: "#5A5A5A", marginTop: 4, textAlign: mobileAlign }}>{w.original}</div>}
             {isArrangement && <div style={{ fontFamily: "var(--font-body)", fontSize: 18, fontWeight: 500, color: "#5A5A5A", marginTop: 4 /* same as the details line below: one group, one gap; supporting grey */, textAlign: mobileAlign }}>arr. Cooper Mapes</div>}
             <div style={{ fontFamily: "var(--font-body)", fontSize: 18, color: "#5A5A5A", marginTop: 4, textAlign: mobileAlign }}><Meta w={w} /></div>
-            {w.commission && <div style={{ fontFamily: "var(--font-body)", fontSize: 18, lineHeight: 1.5, color: "#5A5A5A", marginTop: 16, maxWidth: isMobile ? undefined : 420, textAlign: mobileAlign, textWrap: "balance" }}>{w.commission}</div>}
 
             {/* Listen before buying: title, details, recording, then the purchase buttons. Same player
                 as the Marching Band row on /portfolio; side padding 0 so it lines up with the text. Its top line
@@ -394,13 +508,7 @@ export default function WorkDetail({ slug }: { slug: string }) {
                 band play it (this) -> buy -> delivery and payment fine print. */}
             {w.instrumentation?.length ? (
               <div style={{ marginTop: w.audio ? 32 : 40, maxWidth: isMobile ? undefined : 420 }}>
-                <Dropdown id="work-instrumentation" label="Instrumentation">
-                  {/* Bulleted, one row per instrument family (Cooper, 2026-12-07). The 22px left padding gives the
-                      browser's bullet room so the text, not the bullet, lines up 22px in from the hairline. */}
-                  <ul style={{ listStyle: "disc", margin: 0, padding: "0 0 16px 22px", fontFamily: "var(--font-body)", fontSize: 18, lineHeight: 1.7, color: "#3A3A3A" }}>
-                    {w.instrumentation.map((x) => <li key={x}>{x}</li>)}
-                  </ul>
-                </Dropdown>
+                <Instrumentation items={w.instrumentation} />
               </div>
             ) : null}
 
@@ -445,7 +553,8 @@ export default function WorkDetail({ slug }: { slug: string }) {
                 ) : w.arrangeMe ? (
                   // No invoice line: ArrangeMe's license doesn't let Cooper sell these directly.
                   // Same line with or without a store link yet (Cooper, 2026-12-24).
-                  <>Licensed through ArrangeMe, sold on Sheet Music Plus.</>
+                  // The store name follows the link: The Avengers uses Sheet Music Direct for now (2026-12-30).
+                  <>Licensed through ArrangeMe, sold on {w.arrangeMe.url?.includes("sheetmusicdirect.com") ? "Sheet Music Direct" : "Sheet Music Plus"}.</>
                 ) : (
                   <>Ask about the score and parts, a perusal copy, or performance plans.</>
                 )}
