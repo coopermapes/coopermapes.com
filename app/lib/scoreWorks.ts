@@ -320,6 +320,9 @@ export const SCORE_WORKS: ScoreWork[] = [
     // Parts from 4 FINISHED/Parts (2026-12-30), PDF title corrected. Full score exported from
     // Documents/MuseScore4/Scores/The Awakening.mscz (16:08); its notes match the parts file in every measure.
     downloads: [
+      // Click tracks (Cooper, 2026-12-31), from 4 FINISHED; made in Claude Code/Click Tracks. First in the menu at Cooper's request.
+      { name: "Music + Click Track", file: "/downloads/awakening/the-awakening-music-and-click.mp3" },
+      { name: "Click Track Only", file: "/downloads/awakening/the-awakening-click-only.mp3" },
       { name: "Full Score", file: "/downloads/awakening/the-awakening-full-score.pdf" },
       { name: "All Parts", file: "/downloads/awakening/the-awakening-all-parts.pdf" }, // the nine below in one PDF, for directors
       { name: "Trumpet 1", file: "/downloads/awakening/the-awakening-trumpet-1.pdf" },

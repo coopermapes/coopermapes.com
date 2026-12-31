@@ -365,7 +365,7 @@ function OnlineWorkPage({ w }: { w: ScoreWork }) {
           <div style={{ ...line, fontWeight: 400 }}><Meta w={w} /></div>
           <div style={{ maxWidth: 420, margin: "32px auto 0" }}>
             <DownloadPicker w={w} isMobile={isMobile} />
-            <p style={{ fontFamily: "var(--font-body)", fontSize: 16, lineHeight: 1.7, color: "#5A5A5A", margin: "16px 0 0" }}>Free PDF download.</p>
+            <p style={{ fontFamily: "var(--font-body)", fontSize: 16, lineHeight: 1.7, color: "#5A5A5A", margin: "16px 0 0" }}>{w.downloads?.some((d) => d.file.endsWith(".mp3")) ? "Free PDF and MP3 downloads." : "Free PDF download."}</p>
             {/* Cooper's wording and line breaks, 2026-12-30. Phones: 16px and 16px wider on each side, so the
                 Instagram line still fits on one line on a 360px screen. */}
             <p style={{ fontFamily: "var(--font-body)", fontSize: isMobile ? 16 : 18, lineHeight: 1.7, color: "#3A3A3A", margin: isMobile ? "24px -16px 0" : "24px 0 0", textWrap: "balance" }}>
